@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dolce Stil Novo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Young+Serif&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: lento e caldo, come sfogliare il quaderno di ricette della nonna.
+IDEA: un libro illustrato ad acquerello in cui sei dentro la pagina: vedi le tue mani al lavoro sul bancone.
+PICTURE: la scena dipinta a tutto schermo, mani e strumenti che seguono il dito, carta granulosa sopra a tutto.
+COLOUR and TYPE: blu oltremare, verde salvia, giallo limone su carta calda; Young Serif per i nomi, Caveat per gli appunti a mano, Nunito per le istruzioni.
+LAYOUT: un foglietto di quaderno in alto con il gesto da fare; sotto, il bancone e le tue mani.
+*/
+:root{color-scheme:light dark;--ink:light-dark(#2b2a33,#f1ece0);--mute:light-dark(#625d57,#bdb6a8);--paper:light-dark(#fbf5e8,#262a38);--line:light-dark(rgba(60,80,130,.16),rgba(190,200,230,.18));--blue:light-dark(#2d4f8f,#9db6ea);--note:light-dark(#3d5a99,#a9c0f0);--lemon:#e9b91f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#efe6d3;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;touch-action:none;display:block}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,12vw,52px);color:var(--blue)}
+h2{font-size:clamp(28px,8vw,38px)}
+p{margin:0}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;padding:22px 20px max(18px,env(safe-area-inset-bottom));background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(60,40,20,.18);transform:translateY(105%);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;pointer-events:none;max-height:64vh;overflow:auto}
+.sheet.on,#panel.on{transform:none;opacity:1;pointer-events:auto}
+.sheet::before,#panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px);opacity:.5}
+.sheet>*,#panel>*{position:relative}
+.sub{color:var(--mute);font-size:16px;margin-top:8px}
+.hand{font-family:Caveat,cursive;font-size:23px;line-height:1.15;color:var(--note)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:48px;padding:0 22px;font-weight:800;font-size:16px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.pri{background:#2d4f8f;color:#fff;box-shadow:0 5px 14px rgba(45,79,143,.28)}
+.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--line)}
+.pri,.ghost{flex:1 1 auto}
+.cards{display:grid;gap:10px;margin-top:14px}
+.card{display:flex;align-items:center;gap:12px;text-align:left;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.04));border:1.5px solid var(--line);border-radius:18px;padding:6px 14px 6px 6px;min-height:80px;color:var(--ink);font-weight:400}
+.card canvas{width:96px;height:72px;flex:none}
+.card b{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:20px;line-height:1.1}
+.card small{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:14px;padding:3px 11px;border-radius:999px;background:light-dark(rgba(45,79,143,.08),rgba(157,182,234,.12));color:var(--blue)}
+.note{margin-top:14px;padding:12px 16px 14px;border-radius:14px;background:light-dark(rgba(233,185,31,.13),rgba(233,185,31,.09))}
+.note i{display:block;font-style:normal;font-weight:800;font-size:13px;color:light-dark(#8a6608,#e9b91f);margin-bottom:2px}
+.word{margin-top:10px;padding:12px 16px;border-radius:14px;border:1.5px dashed var(--line)}
+.word b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:19px}
+.word span{display:block;color:var(--mute);font-size:15px}
+#panel{position:fixed;top:0;left:0;right:0;margin:0 auto;max-width:560px;padding:max(12px,env(safe-area-inset-top)) 18px 14px;background:var(--paper);border-radius:0 0 22px 22px;box-shadow:0 8px 26px rgba(60,40,20,.16);transform:translateY(-105%);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;pointer-events:none}
+#phead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#dn{font-family:"Young Serif",Georgia,serif;font-size:18px;line-height:1.1}
+#dr{color:var(--mute);font-size:13px}
+#dots{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+#dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#dots i.d{background:var(--blue)}#dots i.c{background:var(--lemon);transform:scale(1.3)}
+.icon{background:transparent;color:var(--blue);min-height:44px;width:44px;padding:0;display:grid;place-items:center;border:1.5px solid var(--line);flex:none}
+.icon svg{width:21px;height:21px}
+#ins{font-size:18px;font-weight:800;line-height:1.3;margin-top:8px}
+#hint{color:var(--mute);font-size:15px;margin-top:3px;min-height:22px}
+#bar{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#2d4f8f;border-radius:5px;transition:width .25s}
+#tipbox{display:none;margin-top:8px}
+#panel.done #tipbox{display:block}
+#panel.done #bar,#panel.done #hint{display:none}
+#prow{display:none;gap:10px;margin-top:10px}
+#panel.done #prow,#panel.ready #prow,#panel.act #prow{display:flex}
+#act,#next{flex:1;display:none}
+#panel.act:not(.done) #act{display:block}
+#panel.done #next,#panel.ready #next{display:block}
+#homeTop{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px}
+#book{max-height:84vh}
+.reg{margin-top:16px}
+.reg h3{font-size:14px;color:var(--mute);margin:0 0 4px;font-weight:800}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:12px;padding:6px 0;cursor:pointer;min-height:58px}
+summary::-webkit-details-marker{display:none}
+summary canvas{width:72px;height:54px;flex:none}
+details.no summary canvas{filter:grayscale(1);opacity:.35}
+details.no summary span{color:var(--mute)}
+details>div{padding:0 0 12px 84px;color:var(--mute);font-size:15px}
+details>div p+p{margin-top:6px}
+.gl{margin-top:20px}
+.gl dt{font-family:"Young Serif",Georgia,serif;font-size:17px;margin-top:10px}
+.gl dd{margin:0;color:var(--mute);font-size:15px}
+#count{font-weight:800;color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.sheet,#panel{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<button class="icon" id="snd" aria-label="Suono attivo" title="Suono" style="position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;background:var(--paper)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+
+<section class="sheet" id="home">
+  <h1>Dolce Stil Novo</h1>
+  <p class="sub">Un quaderno di ricette dipinto ad acquerello. Le mani sono le tue: mescola, impasta, guarda il forno e decidi tu quando il dolce è pronto. Nessuna fretta, ogni volta un dolce d'Italia e qualcosa di nuovo da imparare.</p>
+  <p class="sub">Il tuo ricettario: <span id="count">0</span></p>
+  <div class="row"><button class="pri" id="go">Entra in cucina</button><button class="ghost" id="bk1">Ricettario</button></div>
+</section>
+
+<section class="sheet" id="pick">
+  <h2>Oggi in cucina</h2>
+  <p class="hand" id="moodline" style="margin-top:6px"></p>
+  <div class="cards" id="cards"></div>
+  <div class="row"><button class="ghost" id="surp">Sorprendimi</button><button class="ghost" id="bk2">Ricettario</button></div>
+</section>
+
+<section class="sheet" id="intro">
+  <h2 id="in"></h2>
+  <p class="sub" id="ir"></p>
+  <div class="chips" id="ich"></div>
+  <div class="note"><i>Lo sapevi?</i><span id="if"></span></div>
+  <div class="row"><button class="pri" id="start">Cominciamo</button><button class="ghost" id="back">Un altro</button></div>
+</section>
+
+<section id="panel">
+  <div id="phead"><div><div id="dn"></div><div id="dr"></div><div id="dots"></div></div><button class="icon" id="snd2" aria-label="Suono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+  <p id="ins"></p>
+  <p id="hint"></p>
+  <div id="bar"><i></i></div>
+  <div id="tipbox"><p class="hand" id="tip"></p></div>
+  <div id="prow"><button class="pri" id="act">Sforna</button><button class="pri" id="next">Continua</button></div>
+</section>
+
+<section class="sheet" id="fin">
+  <h2 id="fn"></h2>
+  <p class="sub" id="fr"></p>
+  <p class="hand" id="fs" style="margin-top:8px"></p>
+  <div class="note"><i>Una cosa nuova</i><span id="ff"></span></div>
+  <div class="word"><b id="fw"></b><span id="fwd"></span></div>
+  <div class="row"><button class="pri" id="again">Un altro dolce</button><button class="ghost" id="bk3">Ricettario</button></div>
+</section>
+
+<section class="sheet" id="book">
+  <h2>Ricettario</h2>
+  <p class="sub">I dolci che hai preparato si colorano. Toccane uno per rileggere le sue storie.</p>
+  <div id="blist"></div>
+  <div class="gl"><h3 style="font-size:14px;color:var(--mute);margin:0;font-weight:800">Parole di cucina che hai imparato</h3><dl id="glist"></dl></div>
+  <div class="row"><button class="pri" id="bclose">Torna in cucina</button></div>
+</section>
+
+<script>
+{
+/* ================= DATI ================= */
+const I={farina:"#efe4cc",zucchero:"#fbf8f0",uova:"#f2c449",tuorli:"#f0a51d",albumi:"#f2efe6",burro:"#f3d97e",latte:"#f9f5ea",panna:"#fcf9f0",mascarpone:"#f6edd5",ricotta:"#f6f2e7","caffè":"#4a2b18",cacao:"#5b3421",cioccolato:"#4a2818",mandorle:"#d6b086",nocciole:"#a8733f",pistacchi:"#93b85a",noci:"#9a6a3c",pinoli:"#ecd9a8",uvetta:"#6b3a2a",canditi:"#e8892c",miele:"#e1a11a",marsala:"#8a2f1d",vino:"#e6d088",alchermes:"#c4203a",limone:"#f2d63a",cannella:"#9b5a2c",spezie:"#8a4b26",vaniglia:"#e6d09a",lievito:"#e7d9bb","lievito madre":"#ede0c2",strutto:"#f6f3ea",acqua:"#cfe3ee",olio:"#d6bf48",semola:"#ecd596",pecorino:"#f1e7cb",gelatina:"#e7ecf0","grano cotto":"#e3cb92","fiori d'arancio":"#fdf0d0","farina di mais":"#efc548","farina di castagne":"#ae8761",mele:"#e6d585",amaretti:"#c58a4a",grappa:"#efe8d5",finocchio:"#98a656"};
+
+const D=[
+{id:"tiramisu",n:"Tiramisù",r:"Veneto",city:"Treviso",s:"tray",c:["#d7b07a","#f5ead2","#5b3421"],st:[
+["add","tuorli,zucchero","Tuorli e zucchero nella ciotola."],
+["whisk",0,"Monta finché la crema «scrive».","Quando sollevi la frusta e il composto ricade a nastro, è pronto."],
+["add","mascarpone","Ora il mascarpone."],
+["stir",0,"Incorpora piano, dal basso verso l'alto.","Il mascarpone lavorato troppo si smonta: qui la lentezza è tecnica."],
+["dip","savoiardi:4:0.5-1.8","Inzuppa i savoiardi nel caffè: un attimo solo.","Il savoiardo va appena bagnato: finirà di assorbire durante il riposo."],
+["pour","tray","Alterna strati di savoiardi e crema."],
+["watch","frigo","Lascia riposare al fresco.","Il riposo in frigo fa sposare i sapori: almeno qualche ora."],
+["dust","cacao","Una pioggia di cacao amaro."]],
+w:["Savoiardi","Biscotti leggeri e allungati di pan di Spagna: il nome rimanda alla corte dei Savoia."],
+f:["Il nome viene dal veneto «tireme su»: tirami su, per la sua carica di energia.","Treviso e il Friuli si contendono da anni la paternità del dolce.","Si è diffuso in tutto il mondo a partire dagli anni Ottanta del Novecento."]},
+{id:"cannoli",n:"Cannoli",r:"Sicilia",city:"Palermo",s:"cannolo",c:["#b9773d","#f6f2e8","#e8892c"],st:[
+["add","farina,strutto,zucchero,marsala","Farina, strutto, zucchero e un goccio di Marsala."],
+["knead",0,"Impasta fino a una pasta liscia."],
+["roll",0,"Stendi la pasta sottile."],
+["trace","cut:discs","Ritaglia dei dischi da avvolgere sui cannelli.","Il nome viene dalla canna: un tempo le scorze si avvolgevano su pezzi di canna."],
+["watch","frittura","Friggi le scorze.","Le bollicine sulla scorza sono il segno di una frittura riuscita."],
+["add","ricotta,zucchero,canditi","Ricotta, zucchero e canditi per il ripieno."],
+["stir",0,"Mescola fino a una crema vellutata.","La ricotta si setaccia prima: così diventa liscissima."],
+["deco","pistacchi","Riempi e decora le estremità."]],
+w:["Scorza","Il guscio fritto del cannolo, croccante e pieno di bollicine."],
+f:["Erano il dolce del Carnevale; oggi in Sicilia si trovano tutto l'anno.","La ricotta della tradizione è di pecora.","Si riempiono all'ultimo momento, così la scorza resta croccante."]},
+{id:"pannacotta",n:"Panna cotta",r:"Piemonte",city:"Langhe",s:"flan",c:["#f8f2e2","#9b1d33","#c7243a"],st:[
+["add","panna,zucchero,vaniglia","Panna, zucchero e vaniglia nel pentolino."],
+["watch","fuoco","Scalda dolcemente.","La panna non deve bollire: basta che arrivi vicino al bollore.","Togli dal fuoco appena compaiono le prime bollicine sul bordo."],
+["add","gelatina","La gelatina ammollata."],
+["stir",0,"Mescola finché si scioglie del tutto."],
+["pour","mold","Versa negli stampini."],
+["watch","frigo","Lascia rassodare al fresco.","Si capisce che è pronta quando, muovendo lo stampino, quasi non trema più.","Guardala tremare: quando oscilla appena, è pronta."],
+["deco","frutti","Sforma e decora con i frutti di bosco."]],
+w:["Colla di pesce","Gelatina in fogli: ammollata in acqua fredda, fa rassodare i dolci al cucchiaio."],
+f:["Il nome dice tutto: è panna, cotta appena.","È un dolce tipico delle Langhe, in Piemonte.","La gelatina va ammollata in acqua fredda prima di scioglierla nella panna calda."]},
+{id:"sfogliatella",n:"Sfogliatella",r:"Campania",city:"Conca dei Marini",s:"shell",c:["#d59a4f","#f6ecd8","#ffffff"],st:[
+["add","farina,acqua,miele","Farina, acqua e un filo di miele."],
+["knead",0,"Impasta a lungo: la pasta deve essere elastica."],
+["roll",0,"Stendi sottilissima, quasi trasparente."],
+["trace","trace:spiral","Ungi di strutto e arrotola stretto.","Lo strutto tra gli strati è ciò che crea le sfoglie croccanti."],
+["add","semola,ricotta,canditi","Il ripieno: semola cotta, ricotta e canditi."],
+["stir",0,"Mescola fino a una crema profumata."],
+["watch","forno","In forno, finché le pieghe si aprono."],
+["dust","zucchero","Zucchero a velo, appena sfornata."]],
+w:["Sfoglia","Pasta tirata sottilissima e arrotolata a strati, che in cottura si separano."],
+f:["Si racconta che sia nata nel monastero di Santa Rosa, a Conca dei Marini, sulla Costiera Amalfitana.","Esiste riccia, con la sfoglia croccante, e frolla, più morbida.","Nell'Ottocento il pasticcere Pasquale Pintauro la portò a Napoli, dove divenne celebre."]},
+{id:"baba",n:"Babà",r:"Campania",city:"Napoli",s:"bun",v:"baba",c:["#c47a2c","#e6a24a","#ffffff"],st:[
+["add","farina,uova,burro,lievito","Farina, uova, burro e lievito."],
+["knead",0,"Lavora l'impasto finché fa i fili.","È un impasto molto morbido: si lavora a lungo, più che impastarlo."],
+["watch","lievito","Lascia lievitare con calma."],
+["watch","forno","In forno, fino a una bella doratura."],
+["dip","baba:3:2.2-6","Immergi i babà nella bagna al rum.","Il babà deve essere ben asciutto: così beve la bagna senza sfaldarsi."],
+["deco","panna","Un ciuffo di panna, se ti va."]],
+w:["Bagna","Lo sciroppo profumato in cui si inzuppa un dolce."],
+f:["Arriva dalla Polonia passando per la Francia: lo amava il re Stanislao Leszczyński.","A Napoli «sei un babà» è un complimento.","La bagna è fatta di acqua, zucchero e rum."]},
+{id:"pastiera",n:"Pastiera",r:"Campania",city:"Napoli",s:"tart",v:"lat",c:["#d9a45c","#efd9a2","#ffffff"],st:[
+["add","farina,burro,zucchero,uova","Gli ingredienti della frolla."],
+["knead",0,"Impasta poco, giusto per compattare.","La frolla non ama il calore delle mani: pochi gesti decisi."],
+["roll",0,"Stendi e fodera lo stampo."],
+["add","grano cotto,ricotta,fiori d'arancio","Grano cotto, ricotta e acqua di fiori d'arancio."],
+["stir",0,"Mescola il ripieno."],
+["trace","trace:lattice","Disponi le strisce di frolla a losanga."],
+["watch","forno","Cottura lenta e lunga.","La superficie deve diventare ambrata: è il segno che il ripieno si è asciugato."],
+["dust","zucchero","Zucchero a velo, a pastiera fredda."]],
+w:["Grano cotto","Grano tenero lasciato a lungo in ammollo e poi bollito: dà al ripieno la sua consistenza."],
+f:["È il dolce della Pasqua napoletana.","Si prepara qualche giorno prima: riposando diventa più buona.","Il suo profumo inconfondibile viene dall'acqua di fiori d'arancio."]},
+{id:"cassata",n:"Cassata",r:"Sicilia",city:"Palermo",s:"cake",v:"cassata",c:["#8cc46a","#f8f4ea","#e8892c"],st:[
+["add","ricotta,zucchero","Ricotta e zucchero."],
+["stir",0,"Mescola fino a una crema liscia."],
+["add","cioccolato,canditi","Gocce di cioccolato e canditi."],
+["stir",0,"Incorpora con delicatezza."],
+["pour","mold","Fodera lo stampo con pan di Spagna e pasta reale, poi riempi."],
+["watch","frigo","Lascia compattare al fresco."],
+["deco","canditi","Decora con la frutta candita."]],
+w:["Pasta reale","Pasta di mandorle e zucchero, detta anche marzapane."],
+f:["Il nome potrebbe venire dall'arabo «qas'at», la bacinella usata per prepararla.","La fascia verde è di pasta reale, cioè pasta di mandorle.","È il dolce della Pasqua siciliana."]},
+{id:"panettone",n:"Panettone",r:"Lombardia",city:"Milano",s:"panettone",c:["#b8742e","#d9a15a","#c8a46a"],st:[
+["add","farina,lievito madre,burro,tuorli","Farina, lievito madre, burro e tuorli."],
+["knead",0,"Impasta a lungo, finché è lucido."],
+["watch","lievito","Lascia lievitare. Servono molte ore.","Il lievito madre lavora lentamente: è da lui che viene il profumo."],
+["add","uvetta,canditi","Uvetta e canditi."],
+["knead",0,"Incorporali con gesti lenti."],
+["trace","cut:cross","Incidi la croce sulla cupola."],
+["watch","forno","In forno, la cupola sale."],
+["flip",0,"Infilza la base e capovolgilo.","Si fa raffreddare a testa in giù: così la cupola soffice non si affloscia."]],
+w:["Lievito madre","Un impasto vivo di farina e acqua, rinfrescato con cura, che fa lievitare lentamente."],
+f:["Una leggenda parla di Toni, garzone alla corte di Ludovico il Moro: «el pan de Toni».","Il lievito madre gli dà profumo e lunga conservazione.","Dopo la cottura si fa raffreddare a testa in giù."]},
+{id:"pandoro",n:"Pandoro",r:"Veneto",city:"Verona",s:"pandoro",c:["#e7b44c","#ffffff","#f5d27a"],st:[
+["add","farina,uova,burro,lievito","Farina, uova, burro e lievito."],
+["knead",0,"Impasta finché è setoso."],
+["watch","lievito","Lascia lievitare con pazienza."],
+["pour","mold","Adagia l'impasto nello stampo a stella."],
+["watch","forno","In forno, fino al colore dell'oro."],
+["shake",0,"Chiudilo nel sacchetto con lo zucchero a velo e agita!","Il gesto di casa: lo zucchero si posa ovunque, anche tra le punte della stella."]],
+w:["Zucchero a velo","Zucchero macinato finissimo, spesso con un po' di amido perché non si impacchi."],
+f:["Nel 1894 il pasticcere veronese Domenico Melegatti ne depositò il brevetto.","Lo stampo a stella a otto punte gli dà la sua forma.","Il nome richiama il colore dorato della pasta, ricca di uova e burro."]},
+{id:"zabaione",n:"Zabaione",r:"Piemonte",city:"Torino",s:"glass",v:"zab",c:["#f2c04a","#f7d77e","#8a2f1d"],st:[
+["add","tuorli,zucchero","Tuorli e zucchero."],
+["whisk",0,"Sbatti fino a schiarire."],
+["add","marsala","Il Marsala."],
+["watch","fuoco","A bagnomaria, sempre sbattendo.","Le uova non devono mai bollire: il bagnomaria le scalda piano.","È pronto quando è gonfio e spumoso, e vela il cucchiaio."],
+["pour","glass","Versa nelle coppe."],
+["dust","cannella","Un velo di cannella."]],
+w:["Bagnomaria","Cuocere in un recipiente immerso in acqua calda: il calore arriva dolce e uniforme."],
+f:["Una regola di casa: per ogni tuorlo, un cucchiaio di zucchero e un po' di Marsala.","A Torino è legato a San Pasquale Baylon, patrono dei cuochi: «San Bajon» sarebbe diventato zabajon.","Si serve tiepido o freddo, spesso con biscotti secchi."]},
+{id:"cantucci",n:"Cantucci",r:"Toscana",city:"Prato",s:"cookies",v:"oval",c:["#c98d4a","#e9c58e","#a8733f"],st:[
+["add","farina,zucchero,uova,mandorle","Farina, zucchero, uova e mandorle intere."],
+["knead",0,"Impasta appena."],
+["trace","trace:logs","Forma due filoncini."],
+["watch","forno","Prima cottura."],
+["trace","cut:diag","Taglia in diagonale, ancora tiepidi."],
+["watch","forno","Seconda cottura, per renderli croccanti.","«Biscotto» viene dal latino bis coctus: cotto due volte."]],
+w:["Vin Santo","Vino passito toscano, dolce e ambrato, in cui si intingono i cantucci."],
+f:["A Prato li chiamano anche «biscotti di Prato».","Le mandorle si usano intere, con la buccia.","Tradizione vuole che si intingano nel Vin Santo."]},
+{id:"panforte",n:"Panforte",r:"Toscana",city:"Siena",s:"disc",v:"panforte",c:["#6b3c22","#eee6d6","#c99a6a"],st:[
+["add","mandorle,canditi,spezie,farina","Mandorle, canditi, spezie e un po' di farina."],
+["add","miele,zucchero","Miele e zucchero."],
+["watch","fuoco","Scalda finché il miele fila.","Il miele cotto è la colla del panforte.","Quando, sollevando il cucchiaio, il miele fa il filo."],
+["stir",0,"Unisci tutto e mescola, senza fretta."],
+["pour","mold","Versa nello stampo foderato di ostia."],
+["watch","forno","Cottura breve."],
+["dust","zucchero","Zucchero a velo."]],
+w:["Ostia","Una cialda sottilissima di farina e acqua, usata come base del panforte e del torrone."],
+f:["Ha origini medievali: spezie e canditi erano allora preziosissimi.","La versione «Margherita», più chiara, è dedicata alla regina Margherita.","Spesso è avvolto in un sottile foglio di ostia."]},
+{id:"seadas",n:"Seadas",r:"Sardegna",city:"Sardegna",s:"disc",v:"seadas",c:["#e0a95a","#e9b866","#e3a41c"],st:[
+["add","semola,strutto,acqua","Semola, strutto e acqua tiepida."],
+["knead",0,"Impasta fino a una pasta elastica."],
+["roll",0,"Stendi la pasta."],
+["add","pecorino,limone","Formaggio fresco e scorza di limone."],
+["stir",0,"Mescola il ripieno."],
+["trace","cut:discs","Chiudi il formaggio tra due dischi e rifila il bordo."],
+["watch","frittura","Friggi fino a dorare."],
+["drizzle","miele","Versa il miele sopra, con un filo lento."]],
+w:["Miele di corbezzolo","Miele amarognolo e prezioso, tipico della Sardegna."],
+f:["Si chiamano anche sebadas.","Il ripieno è formaggio fresco, spesso pecorino, profumato con scorza di limone.","Il miele amaro di corbezzolo è l'abbinamento più tipico."]},
+{id:"maritozzo",n:"Maritozzo",r:"Lazio",city:"Roma",s:"bun",v:"maritozzo",c:["#c98236","#ffffff","#f3e9d2"],st:[
+["add","farina,uova,miele,lievito","Farina, uova, miele e lievito."],
+["knead",0,"Impasta fino a un panetto morbido."],
+["watch","lievito","Lascia lievitare."],
+["trace","trace:balls","Forma dei panini ovali."],
+["watch","forno","In forno, fino a lucidarli."],
+["add","panna","La panna fresca."],
+["whisk",0,"Montala ben ferma."],
+["deco","panna","Apri i maritozzi e riempili di panna."]],
+w:["Panna montata","Panna fresca e fredda, montata fino a diventare soffice e ferma."],
+f:["Un tempo il fidanzato lo regalava alla promessa sposa, a volte con un anello nascosto nella panna.","Il nome viene da «marito».","A Roma è una colazione classica, al bar."]},
+{id:"caprese",n:"Torta caprese",r:"Campania",city:"Capri",s:"cake",c:["#4a2818","#3d2114","#ffffff"],st:[
+["add","mandorle,cioccolato,burro,zucchero","Mandorle, cioccolato, burro e zucchero."],
+["stir",0,"Mescola il cioccolato fuso con il burro."],
+["add","uova","Le uova."],
+["whisk",0,"Monta per dare leggerezza.","Senza farina, l'aria delle uova è ciò che la sostiene."],
+["pour","mold","Versa nello stampo."],
+["watch","forno","Cottura dolce.","Dentro deve restare umida: per questo non si cuoce troppo."],
+["dust","zucchero","Zucchero a velo."]],
+w:["Fondente","Cioccolato ricco di cacao e povero di zucchero."],
+f:["Non contiene farina: solo mandorle, cioccolato, burro, uova e zucchero.","La leggenda dice che nacque da una dimenticanza: un pasticcere scordò la farina.","Esiste anche la caprese bianca, con mandorle e limone."]},
+{id:"bonet",n:"Bonet",r:"Piemonte",city:"Langhe",s:"flan",c:["#5b3421","#a86a2c","#c58a4a"],st:[
+["add","zucchero","Lo zucchero nello stampo."],
+["watch","caramello","Sciogli lo zucchero sul fuoco.","Il caramello si fa senza mescolare: si fa ruotare lo stampo.","Toglilo quando è ambrato, prima che diventi scuro."],
+["add","uova,latte,cacao,amaretti","Uova, latte, cacao e amaretti sbriciolati."],
+["stir",0,"Mescola senza far schiuma."],
+["pour","mold","Versa sul caramello."],
+["watch","forno","Cuoci a bagnomaria."],
+["deco","amaretti","Sforma e decora con gli amaretti."]],
+w:["Caramello","Zucchero sciolto e cotto finché diventa ambrato."],
+f:["In piemontese «bonet» significa berretto, forse per la forma dello stampo.","Gli amaretti sbriciolati sono il suo cuore.","Si cuoce a bagnomaria, come un budino."]},
+{id:"struffoli",n:"Struffoli",r:"Campania",city:"Napoli",s:"balls",c:["#d9913f","#e8a838","#ffffff"],st:[
+["add","farina,uova,burro,zucchero","Farina, uova, burro e zucchero."],
+["knead",0,"Impasta fino a un panetto liscio."],
+["trace","trace:balls","Forma tante piccole palline."],
+["watch","frittura","Friggile fino a dorare."],
+["drizzle","miele","Versa il miele caldo e avvolgili."],
+["deco","diavolilli","Codette colorate e canditi."]],
+w:["Diavulilli","Le codette colorate che a Napoli decorano gli struffoli."],
+f:["Sono un classico del Natale napoletano.","Le codette colorate a Napoli si chiamano «diavulilli».","Nel centro Italia hanno un cugino: la cicerchiata."]},
+{id:"castagnaccio",n:"Castagnaccio",r:"Toscana",city:"Appennino",s:"disc",v:"casta",c:["#7a5236","#8a5e3d","#5c7a3a"],st:[
+["add","farina di castagne,acqua,olio","Farina di castagne, acqua e un filo d'olio."],
+["stir",0,"Mescola fino a togliere ogni grumo."],
+["pour","mold","Versa in una teglia bassa."],
+["deco","pinoli","Pinoli, uvetta e aghi di rosmarino."],
+["watch","forno","In forno, finché la superficie si crepa."]],
+w:["Farina dolce","Così in Toscana si chiama la farina di castagne."],
+f:["È un dolce povero dell'Appennino, dove le castagne erano il «pane dei poveri».","Non ha zucchero aggiunto: la dolcezza è tutta delle castagne.","Il rosmarino sulla superficie è il suo tocco inconfondibile."]},
+{id:"nonna",n:"Torta della nonna",r:"Toscana",city:"Toscana",s:"tart",v:"nonna",c:["#d9a45c","#f2d58e","#efdcae"],st:[
+["add","farina,burro,zucchero,uova","Gli ingredienti della frolla."],
+["knead",0,"Impasta poco e con le mani fresche."],
+["roll",0,"Stendi e fodera lo stampo."],
+["add","latte,tuorli,zucchero,limone","Latte, tuorli, zucchero e scorza di limone."],
+["watch","fuoco","Cuoci la crema pasticcera.","Si mescola sempre, perché la crema non attacchi sul fondo.","È pronta quando si addensa e vela il cucchiaio."],
+["watch","forno","Copri con la frolla e inforna."],
+["deco","pinoli","Pinoli sulla superficie."],
+["dust","zucchero","E zucchero a velo."]],
+w:["Crema pasticcera","Crema di latte, tuorli, zucchero e un addensante, cotta mescolando."],
+f:["Pasta frolla, crema pasticcera e pinoli: tre cose semplici.","Ogni famiglia toscana ne custodisce una versione.","Il segreto della frolla: lavorarla poco e farla riposare al fresco."]},
+{id:"amaretti",n:"Amaretti",r:"Lombardia",city:"Saronno",s:"cookies",v:"round",c:["#cf9550","#e8c48c","#ffffff"],st:[
+["add","mandorle,zucchero,albumi","Mandorle, zucchero e albumi."],
+["stir",0,"Mescola fino a una pasta compatta."],
+["trace","trace:balls","Forma delle palline."],
+["dust","zucchero","Passale nello zucchero."],
+["watch","forno","In forno, finché si crepano."]],
+w:["Armelline","I semi dei noccioli di albicocca, dal gusto amarognolo."],
+f:["Il sapore amarognolo viene dalle mandorle amare o dai noccioli di albicocca.","Quelli di Saronno sono croccanti; in altre regioni esistono versioni morbide.","Sono l'ingrediente chiave del bonet piemontese."]},
+{id:"baci",n:"Baci di dama",r:"Piemonte",city:"Tortona",s:"cookies",v:"bacio",c:["#c98d4a","#e3b77c","#3d2114"],st:[
+["add","nocciole,farina,burro,zucchero","Nocciole tritate, farina, burro e zucchero."],
+["knead",0,"Impasta fino a compattare."],
+["trace","trace:balls","Forma palline tutte uguali.","Devono essere identiche: ogni bacio è fatto di due metà gemelle."],
+["watch","forno","In forno, finché sono dorati."],
+["deco","cioccolato","Unisci le due metà con il cioccolato."]],
+w:["Tonda Gentile","La varietà di nocciola tipica del Piemonte."],
+f:["Sono nati a Tortona, in Piemonte.","Le due metà unite ricordano due labbra che si baciano.","Esistono versioni con le nocciole e con le mandorle."]},
+{id:"sbrisolona",n:"Sbrisolona",r:"Lombardia",city:"Mantova",s:"disc",v:"crumb",c:["#d9a24e","#e7b765","#c99a6a"],st:[
+["add","farina,farina di mais,mandorle,burro,zucchero","Farina bianca, farina di mais, mandorle, burro e zucchero."],
+["stir",0,"Sbriciola tutto con le dita.","Non deve diventare un impasto: devono restare briciole."],
+["pour","mold","Lascia cadere le briciole nella teglia, senza premere."],
+["watch","forno","In forno, fino a dorare."]],
+w:["Brisa","In dialetto, briciola: da qui il nome."],
+f:["Il nome viene da «brisa», briciola in dialetto.","Non si taglia: si spezza con le mani.","Unisce farina bianca e farina di mais."]},
+{id:"strudel",n:"Strudel",r:"Trentino-Alto Adige",city:"Bolzano",s:"roll",v:"strudel",c:["#d9a256","#e8d48a","#ffffff"],st:[
+["add","mele,cannella,uvetta,pinoli","Mele, cannella, uvetta e pinoli."],
+["stir",0,"Mescola il ripieno."],
+["add","farina,acqua,olio","Farina, acqua tiepida e olio per la pasta."],
+["knead",0,"Impasta fino a renderla elastica."],
+["roll",0,"Tirala sottilissima.","Una tradizione dice che si dovrebbe poterci leggere attraverso."],
+["trace","trace:spiral","Arrotola con il ripieno."],
+["watch","forno","In forno."],
+["dust","zucchero","Zucchero a velo."]],
+w:["Pasta tirata","Pasta allungata a mano, sul dorso delle mani, fino a diventare un velo."],
+f:["In tedesco «Strudel» significa vortice, per la spirale.","Arriva dalla tradizione della cucina asburgica.","La pasta tirata a mano è il suo segreto."]},
+{id:"pasticciotto",n:"Pasticciotto",r:"Puglia",city:"Lecce",s:"bun",v:"pasticciotto",c:["#d18b3c","#efc070","#ffffff"],st:[
+["add","farina,strutto,zucchero,uova","Farina, strutto, zucchero e uova."],
+["knead",0,"Impasta appena."],
+["roll",0,"Stendi e fodera gli stampini ovali."],
+["add","latte,tuorli,limone","Latte, tuorli e scorza di limone."],
+["watch","fuoco","Cuoci la crema mescolando.","","È pronta quando si addensa e vela il cucchiaio."],
+["watch","forno","Chiudi e inforna."]],
+w:["Pasta frolla","Impasto di farina, grasso, zucchero e uova, lavorato poco perché resti friabile."],
+f:["Si racconta sia nato a Galatina, nel Salento, nel 1745.","Nella tradizione la frolla si fa con lo strutto.","Nel Salento è una colazione tipica, ancora tiepido."]},
+{id:"granita",n:"Granita al limone",r:"Sicilia",city:"Sicilia",s:"glass",v:"granita",c:["#f7f0b8","#fff7c9","#f4d93b"],st:[
+["add","acqua,zucchero,limone","Acqua, zucchero e succo di limone."],
+["stir",0,"Mescola finché lo zucchero si scioglie."],
+["watch","frigo","Al freddo.","","Quando ai bordi si formano i primi cristalli."],
+["stir",0,"Gratta i cristalli con la forchetta.","Ripeterlo ogni tanto mentre gela: è il segreto della consistenza."],
+["pour","glass","Servi nel bicchiere."]],
+w:["Brioche col tuppo","La brioche siciliana con la piccola «crocchia» in cima."],
+f:["In Sicilia si mangia anche a colazione, con la brioche col «tuppo».","Discende dalla neve raccolta d'inverno sui monti e conservata per l'estate.","Gusti classici: limone, mandorla, caffè, gelsi."]},
+{id:"zeppole",n:"Zeppole di San Giuseppe",r:"Campania",city:"Napoli",s:"zeppola",c:["#cf8a3a","#f2c94c","#a3122a"],st:[
+["add","acqua,burro,farina","Acqua, burro e farina nel pentolino."],
+["watch","fuoco","Cuoci l'impasto.","","Quando si stacca dalle pareti e forma una palla."],
+["add","uova","Le uova, una alla volta."],
+["stir",0,"Mescola fino a un impasto liscio e lucido."],
+["trace","pipe:ring","Con la sac à poche, forma una ciambella."],
+["watch","frittura","Friggi, girandole piano."],
+["deco","ciliegie","Crema pasticcera e un'amarena al centro."]],
+w:["Sac à poche","La tasca da pasticcere con il beccuccio, per dare forma a creme e impasti."],
+f:["Si preparano il 19 marzo, per San Giuseppe e la festa del papà.","Esistono fritte e al forno.","È pasta choux: la stessa dei bignè."]},
+{id:"cartellate",n:"Cartellate",r:"Puglia",city:"Foggia",s:"ribbon",v:"cart",c:["#c98a3e","#4a1d1d","#ffffff"],st:[
+["add","farina,olio,vino","Farina, olio e vino bianco."],
+["knead",0,"Impasta fino a un panetto liscio."],
+["roll",0,"Stendi una sfoglia sottile."],
+["trace","cut:lines","Con la rotella dentellata, taglia lunghe strisce."],
+["trace","pinch:ribbon","Piega la striscia e pizzica ogni pochi centimetri: nascono le tasche.","Le tasche serviranno a trattenere il vincotto."],
+["trace","trace:spiral","Arrotola a rosa, saldando le tasche tra loro."],
+["watch","frittura","Friggile in olio caldo."],
+["drizzle","vincotto","Immergile nel vincotto caldo."]],
+w:["Vincotto","Mosto d'uva, o di fichi, cotto a lungo fino a diventare uno sciroppo scuro."],
+f:["Nastri di pasta pizzicati e arrotolati a rosa: le tasche trattengono il vincotto.","Sono uno dei dolci simbolo del Natale in Puglia.","Prima della frittura si lasciano asciugare, così mantengono la forma."]},
+{id:"torrone",n:"Torrone",r:"Lombardia",city:"Cremona",s:"bar",c:["#f7f3ea","#d8b48a","#efe7d2"],st:[
+["add","miele,zucchero","Miele e zucchero."],
+["watch","fuoco","Cuoci il miele lentamente.","Più a lungo cuoce, più il torrone sarà duro."],
+["add","albumi","Gli albumi."],
+["whisk",0,"Montali e uniscili al miele."],
+["add","mandorle,nocciole","Mandorle e nocciole tostate."],
+["stir",0,"Mescola con forza e pazienza."],
+["pour","tray","Versa tra due fogli di ostia."],
+["watch","riposo","Lascia raffreddare."]],
+w:["Torrone morbido o duro","Dipende da quanto a lungo si cuoce l'impasto di miele."],
+f:["Secondo la tradizione fu servito alle nozze di Bianca Maria Visconti e Francesco Sforza, a Cremona, nel 1441.","Il nome richiamerebbe il Torrazzo, il campanile di Cremona.","Esiste morbido o duro, secondo la cottura."]},
+{id:"zuppa",n:"Zuppa inglese",r:"Emilia-Romagna",city:"Bologna",s:"tray",c:["#c4203a","#f2c94c","#4a2818"],st:[
+["add","latte,tuorli,zucchero","Latte, tuorli e zucchero."],
+["watch","fuoco","Cuoci la crema.","","È pronta quando si addensa e vela il cucchiaio."],
+["dip","pandispagna:3:0.5-2","Bagna il pan di Spagna nell'alchermes.","Basta un attimo: il pan di Spagna beve in fretta."],
+["pour","tray","Alterna pan di Spagna e crema."],
+["watch","frigo","Al fresco."],
+["dust","cacao","Una spolverata finale."]],
+w:["Alchermes","Liquore rosso e speziato, colorato tradizionalmente con la cocciniglia."],
+f:["L'alchermes le dà il suo colore rosso.","Nonostante il nome è un dolce italiano, forse ispirato al trifle inglese.","Spesso si alternano crema gialla e crema al cioccolato."]},
+{id:"chiacchiere",n:"Chiacchiere",r:"Tutta Italia",city:"Carnevale",s:"ribbon",v:"chiac",c:["#e2b76a","#f0d39a","#ffffff"],st:[
+["add","farina,uova,zucchero,vino","Farina, uova, zucchero e vino."],
+["knead",0,"Impasta fino a un panetto liscio."],
+["roll",0,"Stendi sottilissima.","Più la pasta è sottile, più si gonfierà di bolle."],
+["trace","cut:lines","Ritaglia con la rotella dentellata."],
+["watch","frittura","Friggi pochi secondi."],
+["dust","zucchero","Zucchero a velo."]],
+w:["Rotella dentellata","La rotella da pasticcere che lascia il bordo ondulato."],
+f:["Cambiano nome in ogni regione: frappe, bugie, cenci, galani, crostoli.","Sono il dolce del Carnevale.","Il vino nell'impasto aiuta a renderle friabili."]},
+{id:"gelato",n:"Gelato alla crema",r:"Toscana",city:"Firenze",s:"glass",v:"gelato",c:["#f3dcae","#f3dcae","#93b85a"],st:[
+["add","latte,panna,zucchero,tuorli","Latte, panna, zucchero e tuorli."],
+["watch","fuoco","Scalda piano la crema.","","Quando vela il cucchiaio, senza bollire."],
+["stir",0,"Mescola senza fermarti."],
+["watch","frigo","Fai raffreddare."],
+["stir",0,"Manteca mentre si raffredda.","Mantecare significa mescolare mentre gela: i cristalli restano piccolissimi."],
+["pour","glass","Nella coppa."],
+["deco","pistacchi","Granella di pistacchio."]],
+w:["Mantecare","Mescolare il gelato mentre si raffredda, perché i cristalli restino minuscoli."],
+f:["A Firenze si racconta che Bernardo Buontalenti abbia creato una crema gelata per i Medici, nel Cinquecento.","Il gelato artigianale italiano incorpora meno aria di molti gelati industriali: per questo è più denso.","Le prime gelaterie aprirono tra Seicento e Settecento."]},
+{id:"gubana",n:"Gubana",r:"Friuli-Venezia Giulia",city:"Valli del Natisone",s:"roll",v:"gubana",c:["#c98236","#e0a95a","#6b3a2a"],st:[
+["add","noci,uvetta,pinoli,grappa","Noci, uvetta, pinoli e un goccio di grappa."],
+["stir",0,"Mescola il ripieno."],
+["add","farina,uova,burro,lievito","Farina, uova, burro e lievito."],
+["knead",0,"Impasta."],
+["roll",0,"Stendi in un rettangolo."],
+["trace","trace:spiral","Arrotola e chiudi a chiocciola."],
+["watch","forno","In forno."]],
+w:["Guba","In sloveno, piega: una delle ipotesi sull'origine del nome."],
+f:["Viene dalle Valli del Natisone, in Friuli.","Si dice che il nome venga dallo sloveno «guba», piega.","Tradizione vuole che si bagni la fetta con un goccio di grappa."]},
+{id:"pizzelle",n:"Pizzelle",r:"Abruzzo",city:"Abruzzo",s:"cookies",v:"flat",c:["#e8c07a","#f3dba8","#ffffff"],st:[
+["add","uova,zucchero,olio,farina","Uova, zucchero, olio e farina."],
+["stir",0,"Mescola fino a una pastella densa."],
+["pour","mold","Un cucchiaio nel ferro decorato."],
+["watch","fuoco","Chiudi il ferro sulla fiamma.","","Quando è dorata su entrambi i lati."],
+["dust","zucchero","Un velo di zucchero."]],
+w:["Ferro","La piastra a pinza, decorata, in cui si cuociono le pizzelle."],
+f:["Si cuociono in un ferro decorato, spesso con disegni o iniziali di famiglia.","In varie zone si chiamano ferratelle o neole.","Ancora calde si possono arrotolare come cialde."]},
+{id:"ciaramicola",n:"Ciaramicola",r:"Umbria",city:"Perugia",s:"cake",v:"ring",c:["#c4203a","#ffffff","#f2c230"],st:[
+["add","farina,uova,zucchero,alchermes","Farina, uova, zucchero e alchermes."],
+["stir",0,"Mescola fino a un impasto rosso e morbido."],
+["pour","mold","Versa nello stampo a ciambella."],
+["watch","forno","In forno."],
+["add","albumi,zucchero","Albumi e zucchero per la meringa."],
+["whisk",0,"Monta a neve ferma."],
+["deco","diavolilli","Copri di meringa e confettini colorati."]],
+w:["Meringa","Albumi montati con lo zucchero fino a una neve lucida."],
+f:["È il dolce pasquale di Perugia.","Il rosso e il bianco sono i colori della città.","Il rosso viene dall'alchermes."]},
+{id:"pandolce",n:"Pandolce",r:"Liguria",city:"Genova",s:"panettone",v:"low",c:["#c98b42","#dca561","#6b3a2a"],st:[
+["add","farina,burro,zucchero,uvetta,pinoli,canditi,finocchio","Farina, burro, zucchero, uvetta, pinoli, canditi e semi di finocchio."],
+["knead",0,"Impasta tutto insieme."],
+["trace","cut:tri","Incidi un triangolo sulla cupola."],
+["watch","forno","In forno."]],
+w:["Semi di finocchio","Danno al pandolce il suo profumo anisato."],
+f:["Tradizione vuole che lo porti in tavola il più giovane della famiglia, con un rametto d'alloro.","Esiste «alto», lievitato, e «basso», più semplice.","Profuma di semi di finocchio e acqua di fiori d'arancio."]},
+{id:"bombolone",n:"Bombolone",r:"Toscana",city:"Toscana",s:"bun",v:"bomb",c:["#d9913f","#f2c94c","#ffffff"],st:[
+["add","farina,uova,burro,zucchero,lievito","Farina, uova, burro, zucchero e lievito."],
+["knead",0,"Impasta fino a un panetto morbido."],
+["watch","lievito","Prima lievitazione."],
+["trace","trace:balls","Forma delle palline."],
+["watch","frittura","Friggi, girandoli piano.","La riga chiara sul fianco è il segno di una buona lievitazione."],
+["dust","zucchero","Rotolali nello zucchero."]],
+w:["Lievitazione","Il tempo in cui il lievito gonfia l'impasto con minuscole bolle di gas."],
+f:["Il nome viene dalla forma tonda, come una piccola bomba.","In Toscana è il dolce delle spiagge d'estate.","Si riempie di crema dal fianco, con la sac à poche."]},
+{id:"fritole",n:"Frìtole",r:"Veneto",city:"Venezia",s:"balls",v:"fritole",c:["#cf8a3a","#e8a838","#ffffff"],st:[
+["add","farina,uova,uvetta,pinoli,grappa","Farina, uova, uvetta, pinoli e grappa."],
+["stir",0,"Mescola fino a una pastella morbida."],
+["watch","lievito","Lascia lievitare."],
+["watch","frittura","Friggi a cucchiaiate."],
+["dust","zucchero","Zucchero, ancora calde."]],
+w:["Fritoleri","Gli antichi friggitori veneziani, riuniti in una propria corporazione."],
+f:["A Venezia erano considerate il dolce della Serenissima.","I «fritoleri» erano un'antica corporazione di friggitori veneziani.","Si preparano a Carnevale."]},
+{id:"ricciarelli",n:"Ricciarelli",r:"Toscana",city:"Siena",s:"cookies",v:"ricc",c:["#e9d3a8","#ffffff","#d8b48a"],st:[
+["add","mandorle,zucchero,albumi","Mandorle, zucchero e albumi."],
+["stir",0,"Mescola fino a una pasta morbida."],
+["trace","trace:balls","Forma dei piccoli rombi."],
+["dust","zucchero","Coprili di zucchero a velo."],
+["watch","riposo","Lasciali asciugare a lungo.","Il riposo crea la crosticina che in forno si screpola."],
+["watch","forno","In forno, pochi minuti."]],
+w:["Marzapane","Pasta di mandorle e zucchero, la stessa famiglia dei ricciarelli."],
+f:["Morbidi dentro, screpolati fuori.","Sono un dolce natalizio di Siena.","La pasta di mandorle è la base anche del marzapane."]}
+];
+
+const TIPS={add:["In pasticceria si pesa tutto: la precisione è metà del dolce.","Gli ingredienti a temperatura ambiente si amalgamano meglio."],stir:["Movimenti ampi e lenti: il composto ringrazia.","Mescolare dal basso verso l'alto mantiene l'aria nell'impasto."],whisk:["Montare significa incorporare aria: è lei a rendere soffice il dolce."],knead:["Impastare sviluppa il glutine, la rete che sostiene la lievitazione.","La frolla invece si lavora poco: il burro non deve scaldarsi."],roll:["Si stende dal centro verso l'esterno, ruotando la pasta.","Un velo di farina sul piano evita che la pasta si attacchi."],trace:["Le mani tiepide modellano meglio della fretta."],pour:["Versa da poco in alto, così non si formano bolle."],watch:["Aprire il forno troppo presto fa sgonfiare i dolci.","Il naso è un timer: quando il profumo cambia, guarda."],deco:["Si mangia prima con gli occhi."],dust:["Setaccia da una certa altezza per una pioggia uniforme."],dip:["Un dolce troppo bagnato si sfalda: meglio poco e lasciarlo riposare."],drizzle:["Un filo lento si posa meglio di una colata."],shake:["Un gesto da bambini, ma funziona."],flip:["Un trucco antico dei forni milanesi."]};
+const HINT={add:"Tocca gli ingredienti: la tua mano li verserà nella ciotola.",stir:"Disegna cerchi lenti dentro la ciotola.",whisk:"Muovi il dito avanti e indietro, leggero.",knead:"Premi sull'impasto, più volte.",roll:"Trascina il mattarello in su e in giù.",pour:"Tieni premuto per versare.",deco:"Tocca il dolce per decorarlo.",dust:"Passa il setaccio sopra il dolce.",drizzle:"Trascina il cucchiaio sopra il dolce.",shake:"Agita il sacchetto: trascina a destra e a sinistra.",flip:"Trascina verso il basso per capovolgerlo."};
+const TRH={trace:"Segui il tratteggio con il dito.",cut:"Segui il tratteggio con la rotella.",pipe:"Segui il tratteggio con la sac à poche.",pinch:"Tocca ogni segno per pizzicare la pasta."};
+const WATCH={forno:{b:"Sforna",s:"Guarda il colore: dorato, non scuro."},frittura:{b:"Scola",s:"Dorato, e le bolle che rallentano."},lievito:{b:"È lievitato",s:"Deve raddoppiare: fino alla linea tratteggiata."},frigo:{b:"Tira fuori",s:"Quando è ben rassodato."},fuoco:{b:"Togli dal fuoco",s:"Guarda la superficie e il vapore."},caramello:{b:"Togli dal fuoco",s:"Ambrato, non scuro."},riposo:{b:"È pronto",s:"Quando non fuma più."}};
+const WORDS=["Bene così.","Con calma.","Che profumo.","Così si fa.","Piano piano.","Brava mano."];
+
+/* ================= UTILITÀ ================= */
+const $=q=>document.querySelector(q);
+const cv=$("#c"),x=cv.getContext("2d");
+const PI=Math.PI,TAU=PI*2;
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mul(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hex=h=>{h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const sh=(h,k,a=1)=>{const c=typeof h=="string"?hex(h):h;return rgb(k>0?mixc(c,[255,255,255],k):mixc(c,[0,0,0],-k),a)};
+function E(g,cx,cy,rx,ry,rot=0){g.beginPath();g.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot,0,TAU)}
+function RR(g,x0,y0,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x0,y0,w,h,Math.max(0,Math.min(r,w/2,h/2)));else g.rect(x0,y0,w,h)}
+function lg(g,x0,y0,x1,y1,st){const gr=g.createLinearGradient(x0,y0,x1,y1);st.forEach(s=>gr.addColorStop(s[0],s[1]));return gr}
+function rg(g,x0,y0,r0,x1,y1,r1,st){const gr=g.createRadialGradient(x0,y0,Math.max(0,r0),x1,y1,Math.max(.1,r1));st.forEach(s=>gr.addColorStop(s[0],s[1]));return gr}
+const INK="rgba(84,60,48,.72)";
+
+/* ================= ACQUERELLO ================= */
+function hsh(i,j,s){let n=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s,1442695041);n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;return(n>>>0)/4294967295}
+function vn(s,cell){return(px,py)=>{const X=px/cell,Y=py/cell,xi=Math.floor(X),yi=Math.floor(Y),xf=X-xi,yf=Y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hsh(xi,yi,s),b=hsh(xi+1,yi,s),c=hsh(xi,yi+1,s),d=hsh(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
+const GR=new Float32Array(64*64);for(let i=0;i<GR.length;i++)GR[i]=hsh(i&63,i>>6,99);
+function wc(c,o={}){
+  const w=c.width,h=c.height;if(!w||!h)return c;const g=c.getContext("2d");let id;try{id=g.getImageData(0,0,w,h)}catch(e){return c}
+  const S=id.data,k=o.k||1,Dd=(o.d===undefined?2.4:o.d)*k,ink=o.ink===undefined?.55:o.ink,gs=4,gw=Math.ceil(w/gs)+2,gh=Math.ceil(h/gs)+2;
+  const n1=vn(11+(o.s||0),15*k),n2=vn(23+(o.s||0),15*k),n4=vn(51+(o.s||0),42*k),A1=new Float32Array(gw*gh),A2=new Float32Array(gw*gh),A4=new Float32Array(gw*gh);
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const q=gy*gw+gx;A1[q]=n1(gx*gs,gy*gs);A2[q]=n2(gx*gs,gy*gs);A4[q]=n4(gx*gs,gy*gs)}
+  const T=new Uint8ClampedArray(S.length);
+  for(let y=0;y<h;y++){const row=((y/gs)|0)*gw;for(let xx=0;xx<w;xx++){const q=row+((xx/gs)|0);
+    let sx=Math.round(xx+(A1[q]-.5)*2*Dd),sy=Math.round(y+(A2[q]-.5)*2*Dd);sx=sx<0?0:sx>=w?w-1:sx;sy=sy<0?0:sy>=h?h-1:sy;
+    const i=(sy*w+sx)*4,j=(y*w+xx)*4,a=S[i+3];if(!a)continue;
+    const f=(.8+.34*A4[q])*(.9+.2*GR[((y&63)<<6)|(xx&63)]);
+    T[j]=255-(255-S[i])*f;T[j+1]=255-(255-S[i+1])*f;T[j+2]=255-(255-S[i+2])*f;T[j+3]=a}}
+  const W4=w*4;
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const j=(y*w+xx)*4,a=T[j+3];if(!a||y==0||y==h-1||xx==0||xx==w-1){S[j]=T[j];S[j+1]=T[j+1];S[j+2]=T[j+2];S[j+3]=a;continue}
+    const ea=Math.abs(T[j+7]-T[j-1])+Math.abs(T[j+3+W4]-T[j+3-W4]);
+    const l0=T[j+4]*.3+T[j+5]*.59+T[j+6]*.11,l1=T[j-4]*.3+T[j-3]*.59+T[j-2]*.11,l2=T[j+W4]*.3+T[j+W4+1]*.59+T[j+W4+2]*.11,l3=T[j-W4]*.3+T[j-W4+1]*.59+T[j-W4+2]*.11;
+    const el=Math.abs(l0-l1)+Math.abs(l2-l3),e=Math.min(1,(ea*.5+el*1.2)/255),dk=1-e*.4;
+    let r=T[j]*dk,gg=T[j+1]*dk,b=T[j+2]*dk,aa=a;
+    if(ink&&ea>70){const t=Math.min(1,(ea-70)/140)*ink;r+=(84-r)*t;gg+=(60-gg)*t;b+=(48-b)*t;aa=Math.max(aa,200*t)}
+    S[j]=r;S[j+1]=gg;S[j+2]=b;S[j+3]=aa}
+  g.putImageData(id,0,0);return c}
+function wob(g,cx,cy,rx,ry,seed,amp=.035,n=40){const r=mul(seed);const ph=[r()*TAU,r()*TAU];g.beginPath();for(let k=0;k<=n;k++){const t=k/n*TAU,q=1+Math.sin(t*2+ph[0])*amp+Math.sin(t*5+ph[1])*amp*.5;const px=cx+Math.cos(t)*rx*q,py=cy+Math.sin(t)*ry*q;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath()}
+function wash(g,cx,cy,rx,ry,col,seed,a=1,edge=true){for(let i=0;i<3;i++){wob(g,cx+(i-1)*.8,cy+(i%2)*.6,rx*(1-i*.025),ry*(1-i*.025),seed+i*17,.04);g.globalAlpha=a*(i?.4:.75);g.fillStyle=col;g.fill()}
+  if(edge){wob(g,cx,cy,rx,ry,seed,.04);g.globalAlpha=a*.55;g.strokeStyle=sh(typeof col=="string"&&col[0]=="#"?col:"#888888",-.35);g.lineWidth=1.3;g.stroke()}g.globalAlpha=1}
+let paperPat=null;
+function makePaper(){const s=256,c=document.createElement("canvas");c.width=c.height=s;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,s,s);
+  const id=g.getImageData(0,0,s,s),d=id.data,n=vn(7,22),n2=vn(8,6);for(let y=0;y<s;y++)for(let xx=0;xx<s;xx++){const j=(y*s+xx)*4,v=255-(n(xx,y)*10+n2(xx,y)*8+hsh(xx,y,3)*10);d[j]=v;d[j+1]=v-2;d[j+2]=v-7;d[j+3]=255}
+  g.putImageData(id,0,0);g.strokeStyle="rgba(150,120,90,.06)";for(let i=0;i<60;i++){g.beginPath();const a=Math.random()*s,b=Math.random()*s;g.moveTo(a,b);g.lineTo(a+rnd(-14,14),b+rnd(-4,4));g.stroke()}
+  paperPat=x.createPattern(c,"repeat")}
+
+/* ================= ATMOSFERA ================= */
+const now=new Date(),hr=now.getHours(),mo=now.getMonth();
+const TOD=hr>=6&&hr<11?"mattina":hr>=11&&hr<17?"pomeriggio":hr>=17&&hr<20?"tramonto":"notte";
+const SKY={mattina:["#f3d3a0","#cfe1ea"],pomeriggio:["#98c3df","#e4eff1"],tramonto:["#ec9a6c","#f3d39d"],notte:["#1c2747","#3a4870"]}[TOD];
+const season=[11,0,1].includes(mo)?"inverno":[2,3,4].includes(mo)?"primavera":[5,6,7].includes(mo)?"estate":"autunno";
+const WX=pick({inverno:["neve","neve","pioggia","sereno"],primavera:["petali","petali","sereno","pioggia"],estate:["sereno","sereno","lucciole"],autunno:["foglie","foglie","pioggia","sereno"]}[season]);
+const MOOD={neve:"Fuori nevica piano.",pioggia:"Fuori piove, dentro profuma di burro.",sereno:"La luce entra dalla finestra.",petali:"Il vento porta petali di mandorlo.",foglie:"Le foglie cadono lente nel cortile.",lucciole:"Si accendono le lucciole."}[WX];
+const BOWL=pick([["#2d4f8f","#e9b91f"],["#2f7a6c","#e3862b"],["#2d4f8f","#7aa35e"],["#8e3b46","#e9b91f"]]);
+const SKIN=pick([["#efc3a2","#d39a78"],["#e3b089","#c48a64"],["#c98f68","#a66e4c"],["#f3cfb4","#d9a689"]]);
+const SLEEVE=pick([["#a8bfd9","#7f9cc0"],["#e7dccb","#c9b89f"],["#b9cfa8","#8fab7c"],["#e3b8b0","#c4908a"]]);
+
+/* ================= LAYOUT ================= */
+let W=0,H=0,DPR=1,CX=0,CY=0,tCY=0,R=100,TY=0,PT=0,SH=0,TS=30,win={x:0,y:0,w:10,h:10},SC=1,tSC=1;
+const bg=document.createElement("canvas"),bx=bg.getContext("2d");
+let SP={},wxp=[],motes=[];
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";
+  TS=Math.max(22,Math.min(36,W/13));TY=Math.round(Math.max(H*.33,150));
+  const wy=Math.max(24,H*.04),wh=TY-2*TS-wy-26,ww=Math.min(W*.5,wh*1.55,440);win={x:W/2-ww/2,y:wy,w:ww,h:Math.max(30,wh)};
+  R=Math.round(Math.max(56,Math.min(W*.34,(H-TY)*.3,230)));SP={};buildBg();regionCalc();CY=tCY;SC=tSC;
+  wxp=Array.from({length:RM?10:40},()=>({x:Math.random(),y:Math.random(),s:rnd(.4,1),p:rnd(TAU)}));
+  motes=Array.from({length:RM?5:22},()=>({x:Math.random(),y:Math.random(),s:rnd(.3,1),p:rnd(TAU)}));
+  if(!paperPat)makePaper()}
+function regionCalc(){let top=TY,bot=H;
+  if(S.scr=="panel"){top=Math.max(TY,PT+R*.1);bot=H}
+  else if(S.scr=="intro"||S.scr=="fin"){top=Math.max(40,H*.06);bot=H-SH}
+  else{top=TY;bot=H-SH}
+  tCY=top+(bot-top)*(S.scr=="panel"?.52:.5);tSC=S.scr=="intro"||S.scr=="fin"?clamp((bot-top)/(R*2.6),.6,1.25):1}
+
+/* ================= SFONDO DIPINTO ================= */
+function tile(g,x0,y0,s){g.fillStyle="#fbf7ee";g.fillRect(x0,y0,s,s);g.fillStyle=BOWL[0];
+  [[0,0],[s,0],[0,s],[s,s]].forEach(([a,b])=>{g.beginPath();g.arc(x0+a,y0+b,s*.27,0,TAU);g.fill()});
+  g.save();g.translate(x0+s/2,y0+s/2);g.fillStyle=BOWL[1];for(let k=0;k<4;k++){g.rotate(PI/2);E(g,0,-s*.2,s*.085,s*.16);g.fill()}g.fillStyle=BOWL[0];E(g,0,0,s*.08,s*.08);g.fill();g.restore();
+  g.strokeStyle="rgba(120,100,80,.3)";g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,s-1,s-1)}
+function buildBg(){
+  bg.width=Math.round(W*DPR);bg.height=Math.round(H*DPR);const g=bx;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);const r=mul(11);
+  const wall=TOD=="notte"?"#cdbfa8":"#efdfc3";g.fillStyle=wall;g.fillRect(0,0,W,TY);
+  for(let i=0;i<14;i++){g.fillStyle=pick(["rgba(230,190,140,.18)","rgba(200,170,130,.14)","rgba(240,215,170,.2)","rgba(190,200,210,.1)"]);wob(g,r()*W,r()*TY,rnd(60,160),rnd(40,90),i*7,.08);g.fill()}
+  const {x:wx,y:wy,w:ww,h:wh}=win,sw=ww*.3;
+  [0,1].forEach(i=>{const sx=i?wx+ww+9:wx-sw-9;g.fillStyle="#5f8a63";RR(g,sx,wy-6,sw,wh+12,3);g.fill();g.strokeStyle="rgba(40,60,40,.35)";g.lineWidth=1.3;for(let y=wy+3;y<wy+wh+3;y+=6){g.beginPath();g.moveTo(sx+4,y);g.lineTo(sx+sw-4,y+1);g.stroke()}});
+  g.fillStyle="#f8f1e2";RR(g,wx-9,wy-9,ww+18,wh+18,5);g.fill();
+  g.save();g.globalCompositeOperation="destination-out";g.fillRect(wx,wy,ww,wh);g.restore();
+  g.fillStyle="#f8f1e2";g.fillRect(wx+ww/2-3,wy,6,wh);g.fillRect(wx,wy+wh*.42-2,ww,5);
+  g.fillStyle="#e3d6bd";g.fillRect(wx-20,wy+wh+7,ww+40,9);
+  const px=wx+ww*.17,py=wy+wh+7,ps=Math.min(20,ww*.08);
+  g.fillStyle="#c56a3d";g.beginPath();g.moveTo(px-ps,py-ps*1.2);g.lineTo(px+ps,py-ps*1.2);g.lineTo(px+ps*.75,py);g.lineTo(px-ps*.75,py);g.closePath();g.fill();
+  for(let k=0;k<9;k++){const a=-PI/2+(r()-.5)*2.2,l=ps*(1+r()*.9);g.fillStyle=sh("#6a9f50",(r()-.5)*.3);E(g,px+Math.cos(a)*l*.7,py-ps*1.2+Math.sin(a)*l*.8,ps*.38,ps*.22,a);g.fill()}
+  const lx=wx+ww*.8;g.fillStyle="#fbf8f0";E(g,lx,py-ps*.3,ps*1.3,ps*.45);g.fill();
+  [[-.6,-.7],[.5,-.75],[0,-1]].forEach(([a,b])=>{g.fillStyle="#efc832";E(g,lx+a*ps,py+b*ps,ps*.58,ps*.45);g.fill()});
+  const ty0=TY-TS*2;for(let row=0;row<2;row++)for(let c0=(W/2-TS/2)%TS-TS;c0<W;c0+=TS)tile(g,c0,ty0+row*TS,TS);
+  // bancone in legno, in prospettiva
+  g.fillStyle="#d9b489";g.fillRect(0,TY,W,H-TY);
+  const vx=W/2,vy=TY-H*.9;
+  for(let k=-12;k<=12;k++){const bx0=W/2+k*W*.16;g.strokeStyle="rgba(120,80,45,.32)";g.lineWidth=1.2;g.beginPath();const t0=(TY-vy)/(H-vy);g.moveTo(vx+(bx0-vx)*t0,TY);g.lineTo(bx0,H);g.stroke();
+    g.fillStyle=k%2?"rgba(255,235,200,.12)":"rgba(150,95,50,.08)";g.beginPath();const b1=bx0+W*.16;g.moveTo(vx+(bx0-vx)*t0,TY);g.lineTo(vx+(b1-vx)*t0,TY);g.lineTo(b1,H);g.lineTo(bx0,H);g.closePath();g.fill()}
+  for(let i=0;i<40;i++){const yy=TY+Math.pow(r(),1.6)*(H-TY),xx=r()*W;g.strokeStyle=`rgba(120,75,40,${.1+r()*.12})`;g.lineWidth=.8;g.beginPath();g.moveTo(xx,yy);g.quadraticCurveTo(xx+rnd(10,30),yy+rnd(-2,2),xx+rnd(30,70),yy+rnd(-1,3));g.stroke()}
+  g.fillStyle="rgba(90,60,35,.25)";g.fillRect(0,TY,W,3);g.fillStyle="rgba(255,240,215,.35)";g.fillRect(0,TY+3,W,5);
+  // strofinaccio e barattolo di cucchiai
+  g.save();g.translate(W*.02,TY+(H-TY)*.62);g.rotate(-.12);RR(g,-W*.2,0,W*.3,R*.9,6);g.fillStyle="#f4efe4";g.fill();g.fillStyle="rgba(70,100,160,.55)";g.fillRect(-W*.2,R*.15,W*.3,R*.08);g.fillRect(-W*.2,R*.32,W*.3,R*.04);g.restore();
+  const jx=W*.92,jy=TY+R*.25;g.fillStyle="#b4794d";for(let k=0;k<3;k++){g.save();g.translate(jx+(k-1)*8,jy-R*.25);g.rotate((k-1)*.18);RR(g,-3,-R*.55,6,R*.6,3);g.fill();E(g,0,-R*.6,R*.06,R*.09);g.fill();g.restore()}
+  g.fillStyle="#f1ead9";RR(g,jx-R*.17,jy-R*.25,R*.34,R*.36,6);g.fill();g.fillStyle=BOWL[0];g.fillRect(jx-R*.17,jy-R*.1,R*.34,R*.05);
+  if(TOD=="notte"){g.fillStyle="rgba(40,45,80,.22)";g.fillRect(0,0,W,H)}
+  if(TOD=="tramonto"){g.fillStyle="rgba(240,130,70,.06)";g.fillRect(0,0,W,H)}
+  wc(bg,{k:DPR,d:3,ink:.35});
+}
+function drawSky(t){
+  const {x:wx,y:wy,w:ww,h:wh}=win;x.save();x.beginPath();x.rect(wx,wy,ww,wh);x.clip();
+  x.fillStyle=lg(x,0,wy,0,wy+wh,[[0,SKY[0]],[1,SKY[1]]]);x.fillRect(wx,wy,ww,wh);
+  if(TOD=="notte"){const r=mul(5);for(let i=0;i<30;i++){x.fillStyle=`rgba(255,255,240,${.3+.5*Math.abs(Math.sin(t*.6+i))})`;x.fillRect(wx+r()*ww,wy+r()*wh*.6,1.5,1.5)}x.fillStyle="#f5efd8";x.beginPath();x.arc(wx+ww*.75,wy+wh*.25,wh*.1,0,TAU);x.fill()}
+  else{const sx=TOD=="tramonto"?wx+ww*.3:wx+ww*.72,sy=TOD=="tramonto"?wy+wh*.62:wy+wh*.22;x.fillStyle=rg(x,sx,sy,0,sx,sy,wh*.5,[[0,"rgba(255,250,220,.95)"],[1,"rgba(255,240,190,0)"]]);x.fillRect(wx,wy,ww,wh)}
+  x.fillStyle=TOD=="notte"?"rgba(120,130,170,.25)":"rgba(255,255,255,.6)";
+  for(let i=0;i<3;i++){const c0=wx+((t*5+i*ww*.45)%(ww+120))-60,c1=wy+wh*(.15+i*.12);for(let k=0;k<4;k++){wob(x,c0+k*14,c1+(k%2)*-5,18,9,i*9+k);x.fill()}}
+  x.fillStyle=TOD=="notte"?"#283457":TOD=="tramonto"?"#a88a76":"#b2c79a";x.beginPath();x.moveTo(wx,wy+wh);for(let k=0;k<=20;k++)x.lineTo(wx+ww*k/20,wy+wh*.72-Math.sin(k*.6+1)*wh*.08-Math.sin(k*.23)*wh*.06);x.lineTo(wx+ww,wy+wh);x.fill();
+  x.fillStyle=TOD=="notte"?"#1d2848":TOD=="tramonto"?"#8a7660":"#93b07c";x.beginPath();x.moveTo(wx,wy+wh);for(let k=0;k<=20;k++)x.lineTo(wx+ww*k/20,wy+wh*.86-Math.sin(k*.5+3)*wh*.06);x.lineTo(wx+ww,wy+wh);x.fill();
+  x.fillStyle=TOD=="notte"?"#141c36":"#4a6a42";[.12,.16,.62,.88,.92].forEach((u,i)=>{const h=wh*(.22+i%2*.08);E(x,wx+ww*u,wy+wh*.8-h/2,wh*.035,h/2);x.fill()});
+  wxp.forEach(p=>{
+    if(WX=="neve"){p.y+=.0012*p.s;p.x+=Math.sin(t+p.p)*.0006;x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(wx+p.x*ww,wy+p.y*wh,1.3+p.s*1.3,0,TAU);x.fill()}
+    else if(WX=="pioggia"){p.y+=.012*p.s;x.strokeStyle="rgba(220,235,255,.5)";x.lineWidth=1;x.beginPath();x.moveTo(wx+p.x*ww,wy+p.y*wh);x.lineTo(wx+p.x*ww-2,wy+p.y*wh+8);x.stroke()}
+    else if(WX=="petali"){p.y+=.0012*p.s;p.x+=.0012+Math.sin(t*1.3+p.p)*.001;x.fillStyle="rgba(250,200,212,.9)";E(x,wx+p.x*ww,wy+p.y*wh,3,1.8,t+p.p);x.fill()}
+    else if(WX=="foglie"){p.y+=.0014*p.s;p.x+=Math.sin(t+p.p)*.0012;x.fillStyle=p.s>.7?"#d98a2c":"#c2552d";E(x,wx+p.x*ww,wy+p.y*wh,3.2,1.6,t*2+p.p);x.fill()}
+    else if(WX=="lucciole"){x.fillStyle=`rgba(250,240,150,${.4+.6*Math.abs(Math.sin(t*2+p.p))})`;x.beginPath();x.arc(wx+(p.x+Math.sin(t*.3+p.p)*.03)*ww,wy+(.5+p.y*.5)*wh,1.5,0,TAU);x.fill()}
+    if(p.y>1){p.y=-.05;p.x=Math.random()}if(p.x>1.05)p.x=-.05});
+  x.restore()}
+function drawLight(t){const {x:wx,y:wy,w:ww,h:wh}=win;
+  if(TOD=="notte"){x.fillStyle=rg(x,W/2,TY*.3,0,W/2,TY*.3,H*.9,[[0,"rgba(255,205,130,.2)"],[1,"rgba(255,205,130,0)"]]);x.fillRect(0,0,W,H);return}
+  const a=.12+.03*Math.sin(t*.4);x.fillStyle=lg(x,0,wy,0,H,[[0,`rgba(255,244,210,${a})`],[1,"rgba(255,244,210,0)"]]);
+  x.beginPath();x.moveTo(wx,wy+wh);x.lineTo(wx+ww,wy+wh);x.lineTo(wx+ww*1.5+W*.1,H);x.lineTo(wx-W*.05,H);x.closePath();x.fill();
+  motes.forEach(m=>{m.y-=.0002*m.s;if(m.y<0)m.y=1;const mx=wx+ww*(m.x*1.4-.1)+Math.sin(t*.5+m.p)*10,my=wy+wh+(H-wy-wh)*m.y;x.fillStyle=`rgba(255,250,225,${.25+.3*Math.abs(Math.sin(t+m.p))})`;x.beginPath();x.arc(mx,my,m.s*1.6,0,TAU);x.fill()})}
+
+/* ================= SPRITE ================= */
+function sprite(key,w,h,ox,oy,fn,opt){const kk=key+"|"+R+"|"+DPR;if(SP[kk])return SP[kk];const c=document.createElement("canvas");c.width=Math.max(1,Math.ceil(w*DPR));c.height=Math.max(1,Math.ceil(h*DPR));const g=c.getContext("2d");g.scale(DPR,DPR);g.lineJoin="round";g.lineCap="round";fn(g,ox,oy,w,h);wc(c,Object.assign({k:DPR},opt||{}));return SP[kk]={c,w,h,ox,oy}}
+function put(s,px,py,rot=0,sx=1,sy=1,a=1){x.save();x.translate(px,py);if(rot)x.rotate(rot);if(sx!=1||sy!=1)x.scale(sx,sy);if(a<1)x.globalAlpha=a;x.drawImage(s.c,-s.ox,-s.oy,s.w,s.h);x.restore()}
+
+/* ---------- mani ---------- */
+function cap(g,x1,y1,x2,y2,w,col){g.lineCap="round";g.strokeStyle=INK;g.lineWidth=w+2.4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+/* mano destra vista dal dorso: dita verso l'alto, pollice a sinistra. La sinistra è la stessa, specchiata. */
+const POSE={
+  open:{palm:[0,.14],wr:.33,f:[[-.145,-.1,.165,.14,.08],[-.05,-.025,.185,.155,.07],[.048,.05,.17,.145,.08],[.14,.15,.13,.11,.1]],th:[-.2,.22,-2.1,.16,.13,.25]},
+  press:{palm:[0,.13],wr:.32,f:[[-.15,-.13,.15,.12,.02],[-.05,-.04,.17,.135,.02],[.05,.05,.155,.125,.02],[.145,.15,.12,.1,.03]],th:[-.21,.22,-2.6,.15,.12,.15]},
+  grip:{palm:[0,.16],wr:.35,f:[[-.145,-.05,.11,.075,2.3],[-.05,0,.12,.08,2.35],[.048,.04,.115,.075,2.35],[.14,.09,.095,.065,2.3]],th:[-.2,.24,-.75,.15,.13,.35]},
+  pinch:{palm:[0,.38],wr:.58,f:[[-.12,0,0,0,0],[-.03,.05,.11,.07,2.2],[.065,.1,.105,.07,2.25],[.15,.17,.09,.06,2.2]],th:[-.18,.5,0,0,0,0],pinch:1}};
+function drawHand(g,cx,cy,pose){
+  const r=R,sk=SKIN[0],sk2=SKIN[1],L=r*5.4,P=POSE[pose],pc=[cx+P.palm[0]*r,cy+P.palm[1]*r],kn=pc[1]-r*.17,wy=cy+P.wr*r;
+  // avambraccio e manica
+  g.beginPath();g.moveTo(cx-r*.15,wy-r*.04);g.quadraticCurveTo(cx-r*.24,cy+r*1.6,cx-r*.27,cy+L);g.lineTo(cx+r*.27,cy+L);g.quadraticCurveTo(cx+r*.24,cy+r*1.6,cx+r*.15,wy-r*.04);g.closePath();
+  g.fillStyle=sk;g.fill();g.save();g.clip();g.fillStyle=sk2;g.globalAlpha=.45;g.fillRect(cx+r*.07,wy,r*.3,L);g.restore();g.strokeStyle=INK;g.lineWidth=1.4;g.stroke();
+  const sy=cy+r*1.85;g.beginPath();g.moveTo(cx-r*.3,sy);g.quadraticCurveTo(cx,sy-r*.12,cx+r*.3,sy);g.lineTo(cx+r*.36,cy+L);g.lineTo(cx-r*.36,cy+L);g.closePath();g.fillStyle=SLEEVE[0];g.fill();g.strokeStyle=INK;g.stroke();
+  g.beginPath();g.moveTo(cx-r*.32,sy);g.quadraticCurveTo(cx,sy-r*.13,cx+r*.32,sy);g.lineTo(cx+r*.34,sy+r*.18);g.quadraticCurveTo(cx,sy+r*.06,cx-r*.34,sy+r*.18);g.closePath();g.fillStyle=SLEEVE[1];g.fill();g.stroke();
+  g.strokeStyle="rgba(84,60,48,.35)";for(let k=0;k<3;k++){g.beginPath();g.moveTo(cx-r*.2+k*r*.15,sy+r*.35+k*r*.1);g.quadraticCurveTo(cx-r*.1+k*r*.15,sy+r*.5+k*r*.1,cx-r*.15+k*r*.17,sy+r*.75+k*r*.1);g.stroke()}
+  // geometria: dorso, dita (due falangi visibili), pollice
+  const palm=gg=>{gg.beginPath();gg.moveTo(pc[0]-r*.2,kn+r*.02);gg.quadraticCurveTo(pc[0],kn-r*.035,pc[0]+r*.195,kn+r*.04);gg.quadraticCurveTo(pc[0]+r*.215,pc[1]+r*.08,pc[0]+r*.15,wy-pc[1]+pc[1]);gg.lineTo(pc[0]-r*.13,wy);gg.quadraticCurveTo(pc[0]-r*.215,pc[1]+r*.05,pc[0]-r*.2,kn+r*.02);gg.closePath()};
+  const W4=[.098,.1,.094,.08].map(k=>k*r),segs=[];
+  P.f.forEach((f,i)=>{const bx=pc[0]+f[0]*r,by=kn+Math.abs(f[0])*r*.12+(i==3?r*.02:0);let tx,ty,mx,my;
+    if(P.pinch&&i==0){tx=cx;ty=cy;mx=(bx+tx)/2+r*.04;my=(by+ty)/2-r*.01}
+    else{const a=-PI/2+f[1];mx=bx+Math.cos(a)*f[2]*r;my=by+Math.sin(a)*f[2]*r;const a2=a+f[4];tx=mx+Math.cos(a2)*f[3]*r;ty=my+Math.sin(a2)*f[3]*r}
+    segs.push({bx,by,mx,my,tx,ty,w:W4[i],curl:P.pinch?(i>0):f[4]>1})});
+  const T=P.th;let tb=[pc[0]+T[0]*r,pc[1]+T[1]*r-r*.14],tm,tt;
+  if(P.pinch){tb=[pc[0]-r*.2,pc[1]+r*.04];tt=[cx-r*.035,cy+r*.06];tm=[(tb[0]+tt[0])/2-r*.07,(tb[1]+tt[1])/2+r*.02]}
+  else{tm=[tb[0]+Math.cos(T[2])*T[3]*r,tb[1]+Math.sin(T[2])*T[3]*r];const a2=T[2]+T[5];tt=[tm[0]+Math.cos(a2)*T[4]*r,tm[1]+Math.sin(a2)*T[4]*r]}
+  const tw=r*.115;
+  const chain=(gg,sg,w,col)=>{gg.strokeStyle=col;gg.lineWidth=w;gg.lineCap="round";gg.lineJoin="round";gg.beginPath();gg.moveTo(sg.bx,sg.by);gg.lineTo(sg.mx,sg.my);gg.lineTo(sg.tx,sg.ty);gg.stroke()};
+  const drawThumb=()=>{g.strokeStyle=INK;g.lineWidth=tw+2.6;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(...tb);g.lineTo(...tm);g.lineTo(...tt);g.stroke();
+    g.strokeStyle=sk;g.lineWidth=tw;g.stroke();g.beginPath();g.moveTo(tb[0]+r*.03,tb[1]+r*.02);g.lineTo(...tm);g.lineTo(...tt);g.strokeStyle=sh(sk,-.04);g.lineWidth=tw*.6;g.stroke();
+    nail(g,tt[0]-(tt[0]-tm[0])*.18,tt[1]-(tt[1]-tm[1])*.18,tw,Math.atan2(tt[1]-tm[1],tt[0]-tm[0])+PI/2)};
+  const thumbBehind=pose=="open"||pose=="press";
+  if(thumbBehind)drawThumb();
+  // contorno unico: prima tutto in china, poi tutto in pelle
+  palm(g);g.fillStyle=INK;g.fill();g.strokeStyle=INK;g.lineWidth=2.6;g.stroke();segs.forEach(sg=>chain(g,sg,sg.w+2.6,INK));
+  segs.forEach(sg=>chain(g,sg,sg.w,sk));palm(g);g.fillStyle=sk;g.fill();
+  // ombra sul lato esterno e tendini del dorso
+  g.save();palm(g);g.clip();g.fillStyle=sk2;g.globalAlpha=.35;g.fillRect(pc[0]+r*.08,kn-r*.1,r*.3,r*.6);g.restore();
+  g.strokeStyle=sh(sk,-.12,.5);g.lineWidth=1;segs.forEach(sg=>{g.beginPath();g.moveTo(sg.bx,sg.by+r*.03);g.lineTo(pc[0]+(sg.bx-pc[0])*.45,wy-r*.04);g.stroke()});
+  segs.forEach((sg,i)=>{const ang=Math.atan2(sg.my-sg.by,sg.mx-sg.bx);
+    // nocca
+    g.fillStyle=sh(sk,.18,.7);E(g,sg.bx,sg.by,sg.w*.32,sg.w*.22,ang);g.fill();
+    // piega della falange
+    g.strokeStyle="rgba(84,60,48,.45)";g.lineWidth=1;g.beginPath();g.save();g.translate(sg.mx,sg.my);g.rotate(ang+PI/2);g.moveTo(-sg.w*.3,0);g.quadraticCurveTo(0,sg.w*.15,sg.w*.3,0);g.restore();g.stroke();
+    if(sg.curl){g.fillStyle=sh(sk2,0,.55);E(g,sg.tx,sg.ty,sg.w*.42,sg.w*.36);g.fill()}
+    else{const a2=Math.atan2(sg.ty-sg.my,sg.tx-sg.mx);nail(g,sg.tx-Math.cos(a2)*sg.w*.22,sg.ty-Math.sin(a2)*sg.w*.22,sg.w,a2+PI/2)}});
+  if(!thumbBehind)drawThumb();
+  // linea tra pollice e indice, per dare volume
+  g.strokeStyle="rgba(84,60,48,.4)";g.lineWidth=1.1;g.beginPath();g.moveTo(tb[0]+r*.02,tb[1]-r*.04);g.quadraticCurveTo(pc[0]-r*.15,kn+r*.06,pc[0]-r*.14,kn+r*.01);g.stroke();
+}
+function nail(g,px,py,w,a){g.save();g.translate(px,py);g.rotate(a);E(g,0,0,w*.3,w*.22);g.fillStyle="rgba(255,236,226,.8)";g.fill();g.strokeStyle="rgba(150,100,80,.35)";g.lineWidth=.8;g.stroke();g.restore()}
+function hand(pose,gx,gy,side,rotAdd=0){const s=sprite("hand2-"+pose+SKIN[0]+SLEEVE[0],R*.9,R*5.7,R*.45,R*.6,(g,ox,oy)=>drawHand(g,ox,oy,pose),{d:1.6,ink:.4});
+  const ax=CX+(side>0?W*.42:-W*.42)*.9,ay=H+R*1.2;let ang=Math.atan2(gy-ay,gx-ax)+PI/2+rotAdd;put(s,gx,gy,ang,side,1)}
+
+/* ---------- oggetti ---------- */
+function bowlSprites(){
+  const r=R,w=r*2.3,h=r*1.9,ox=w/2,oy=r*.62;
+  const back=sprite("bowlB"+BOWL[0],w,h,ox,oy,(g,cx,cy)=>{
+    E(g,cx,cy+r*.85,r*1.05,r*.2);g.fillStyle="rgba(80,55,35,.18)";g.fill();
+    g.beginPath();g.ellipse(cx,cy,r,r*.9,0,0,PI);g.closePath();g.fillStyle=lg(g,cx-r,0,cx+r,0,[[0,"#dcd5c8"],[.35,"#fffdf8"],[1,"#cbc3b4"]]);g.fill();
+    g.save();g.clip();g.fillStyle=BOWL[0];g.fillRect(cx-r,cy+r*.3,r*2,r*.15);g.fillStyle=BOWL[1];for(let k=-6;k<=6;k++){E(g,cx+k*r*.17,cy+r*.375,r*.035,r*.035);g.fill()}
+    g.strokeStyle=BOWL[0];g.lineWidth=r*.022;g.beginPath();for(let k=0;k<=40;k++)g.lineTo(cx-r+k*r/20,cy+r*.58+Math.sin(k*.8)*r*.04);g.stroke();
+    for(let k=-4;k<=4;k++){g.fillStyle=sh(BOWL[1],0,.8);E(g,cx+k*r*.22,cy+r*.72,r*.03,r*.05);g.fill()}g.restore();
+    g.beginPath();g.ellipse(cx,cy,r,r*.9,0,0,PI);g.strokeStyle=INK;g.lineWidth=1.5;g.stroke();
+    E(g,cx,cy,r,r*.36);g.fillStyle="#faf7f0";g.fill();E(g,cx,cy+r*.02,r*.93,r*.31);g.fillStyle=lg(g,0,cy-r*.3,0,cy+r*.3,[[0,"#d6cfc2"],[1,"#f3efe6"]]);g.fill()},{d:2,ink:.5});
+  const rim=sprite("bowlR"+BOWL[0],w,h,ox,oy,(g,cx,cy)=>{E(g,cx,cy,r,r*.36);g.strokeStyle="#fdfbf5";g.lineWidth=r*.055;g.stroke();E(g,cx,cy,r*1.025,r*.375);g.strokeStyle=BOWL[0];g.lineWidth=2;g.stroke();
+    g.beginPath();g.ellipse(cx,cy,r*1.0,r*.36,0,.1,PI-.1);g.strokeStyle="rgba(84,60,48,.5)";g.lineWidth=1.2;g.stroke()},{d:1.2,ink:.3});
+  return{back,rim}}
+function boardSprite(){const r=R,w=r*3,h=r*1.6;return sprite("board",w,h,w/2,h/2,(g,cx,cy)=>{const bw=r*2.75,bh=r*1.3,x0=cx-bw/2,y0=cy-bh/2;
+  RR(g,x0+3,y0+r*.09,bw,bh,r*.15);g.fillStyle="#8c5f35";g.fill();RR(g,x0,y0,bw,bh,r*.15);g.fillStyle="#d3a673";g.fill();g.strokeStyle=INK;g.lineWidth=1.4;g.stroke();
+  const q=mul(4);g.strokeStyle="rgba(120,75,35,.3)";g.lineWidth=1;for(let k=0;k<11;k++){g.beginPath();const yy=y0+bh*(.07+k*.088);g.moveTo(x0+8,yy);g.bezierCurveTo(x0+bw*.3,yy+(q()-.5)*10,x0+bw*.7,yy+(q()-.5)*10,x0+bw-8,yy+(q()-.5)*6);g.stroke()}
+  E(g,x0+bw-r*.18,y0+r*.18,r*.05,r*.05);g.fillStyle="#7a4f2a";g.fill();
+  for(let i=0;i<60;i++){g.fillStyle="rgba(255,255,255,.5)";const a=q()*TAU,d=Math.sqrt(q());E(g,cx+Math.cos(a)*d*bw*.4,cy+Math.sin(a)*d*bh*.38,1.5+q()*2,1+q());g.fill()}},{d:2,ink:.5})}
+function plateAt(cx,cy,s){const b=R*.95;put(plateSprite(b),cx,cy,0,s/b,s/b)}
+function plateSprite(s){return sprite("plate"+BOWL[0],s*2.8,s*1.5,s*1.4,s*.55,(g,cx,cy)=>{
+  E(g,cx,cy+s*.46,s*1.32,s*.5);g.fillStyle="rgba(80,55,35,.16)";g.fill();E(g,cx,cy+s*.36,s*1.26,s*.48);g.fillStyle="#fffdf8";g.fill();g.strokeStyle=BOWL[0];g.lineWidth=Math.max(2,s*.04);g.stroke();
+  E(g,cx,cy+s*.36,s*1.12,s*.42);g.strokeStyle=sh(BOWL[1],0,.8);g.lineWidth=Math.max(1.2,s*.016);g.stroke();
+  for(let k=0;k<16;k++){const a=k/16*TAU;g.fillStyle=BOWL[1];E(g,cx+Math.cos(a)*s*1.19,cy+s*.36+Math.sin(a)*s*.455,s*.02,s*.012);g.fill()}
+  E(g,cx,cy+s*.38,s*.85,s*.3);g.fillStyle="rgba(0,0,0,.035)";g.fill()},{d:1.6,ink:.4})}
+function jarSprite(cname,col){const r=R*.3;return sprite("jar"+cname,r*2.6,r*2.6,r*1.3,r*1.3,(g,cx,cy)=>{
+  g.beginPath();g.ellipse(cx,cy,r,r*.9,0,0,PI);g.closePath();g.fillStyle=lg(g,cx-r,0,cx+r,0,[[0,"#d9d2c6"],[.4,"#fffdf8"],[1,"#cbc4b6"]]);g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
+  g.save();g.clip();g.fillStyle=BOWL[0];g.fillRect(cx-r,cy+r*.3,r*2,r*.12);g.restore();
+  E(g,cx,cy,r,r*.34);g.fillStyle="#f9f6ef";g.fill();g.strokeStyle=INK;g.stroke();E(g,cx,cy+1,r*.8,r*.25);g.fillStyle=col;g.fill();
+  if(cname=="uova"||cname=="tuorli"){E(g,cx-r*.25,cy,r*.2,r*.12);g.fillStyle="#f6a51c";g.fill();E(g,cx+r*.2,cy+2,r*.2,r*.12);g.fill()}
+  if(["mandorle","nocciole","noci","pinoli","uvetta","canditi","pistacchi","amaretti","mele"].includes(cname)){const q=mul(cname.length);for(let i=0;i<8;i++){E(g,cx+(q()-.5)*r*1.3,cy+(q()-.5)*r*.35,r*.12,r*.08,q()*3);g.fillStyle=sh(col,(q()-.5)*.4);g.fill()}}
+  },{d:1.4,ink:.45})}
+function toolSprite(k){const r=R;
+  if(k=="spoon")return sprite("spoon",r*.6,r*1.8,r*.3,r*.15,(g,ox,oy)=>{RR(g,ox-r*.035,oy+r*.1,r*.07,r*1.6,r*.035);g.fillStyle="#c79558";g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();E(g,ox,oy,r*.11,r*.16);g.fillStyle="#d7a86c";g.fill();g.stroke();E(g,ox,oy-r*.02,r*.07,r*.1);g.fillStyle="rgba(120,75,35,.25)";g.fill()},{d:1,ink:.4});
+  if(k=="whisk")return sprite("whisk",r*.6,r*1.8,r*.3,r*.12,(g,ox,oy)=>{g.strokeStyle="#9aa1ad";g.lineWidth=1.8;for(let i=-2;i<=2;i++){g.beginPath();g.ellipse(ox,oy+r*.28,r*.055*Math.abs(i)+2,r*.32,0,0,TAU);g.stroke()}RR(g,ox-r*.045,oy+r*.6,r*.09,r*1.05,r*.045);g.fillStyle=BOWL[0];g.fill();g.strokeStyle=INK;g.stroke()},{d:.8,ink:.3});
+  if(k=="sieve")return sprite("sieve",r*1.6,r*1.2,r*.8,r*.4,(g,ox,oy)=>{E(g,ox,oy,r*.36,r*.13);g.fillStyle="rgba(200,200,205,.6)";g.fill();g.strokeStyle="#8f96a2";g.lineWidth=3;g.stroke();g.strokeStyle="rgba(140,140,150,.5)";g.lineWidth=1;for(let i=-4;i<=4;i++){g.beginPath();g.moveTo(ox+i*r*.07,oy-r*.11);g.lineTo(ox+i*r*.07,oy+r*.11);g.stroke()}
+    g.strokeStyle="#8f96a2";g.lineWidth=r*.05;g.beginPath();g.moveTo(ox+r*.34,oy+r*.04);g.lineTo(ox+r*.7,oy+r*.6);g.stroke()},{d:.8,ink:.35});
+  if(k=="wheel")return sprite("wheel",r*.6,r*1.6,r*.3,r*.12,(g,ox,oy)=>{RR(g,ox-r*.04,oy+r*.1,r*.08,r*1.3,r*.04);g.fillStyle="#b4794d";g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();g.beginPath();for(let k2=0;k2<=24;k2++){const a=k2/24*TAU,rr=r*(k2%2?.1:.12);g.lineTo(ox+Math.cos(a)*rr,oy+Math.sin(a)*rr)}g.closePath();g.fillStyle="#c9ccd3";g.fill();g.stroke()},{d:.8,ink:.35});
+  if(k=="bag")return sprite("bag",r*1.1,r*1.6,r*.25,r*.05,(g,ox,oy)=>{g.beginPath();g.moveTo(ox-r*.04,oy);g.lineTo(ox+r*.04,oy);g.lineTo(ox+r*.7,oy+r*1.1);g.quadraticCurveTo(ox+r*.45,oy+r*1.35,ox+r*.15,oy+r*1.3);g.closePath();g.fillStyle="#f3efe4";g.fill();g.strokeStyle=INK;g.lineWidth=1.3;g.stroke();g.fillStyle="#c9ccd3";g.beginPath();g.moveTo(ox-r*.05,oy);g.lineTo(ox+r*.05,oy);g.lineTo(ox+r*.12,oy+r*.16);g.lineTo(ox+r*.02,oy+r*.2);g.closePath();g.fill();g.stroke()},{d:1,ink:.4});
+  if(k=="hspoon")return sprite("hspoon",r*.6,r*1.8,r*.3,r*.15,(g,ox,oy)=>{RR(g,ox-r*.03,oy+r*.1,r*.06,r*1.5,r*.03);g.fillStyle="#c9ccd3";g.fill();g.strokeStyle=INK;g.lineWidth=1.1;g.stroke();E(g,ox,oy,r*.1,r*.14);g.fillStyle="#dfe2e8";g.fill();g.stroke()},{d:.8,ink:.35});
+  if(k=="jug")return sprite("jug"+BOWL[0],r*.9,r*.9,r*.45,r*.45,(g,ox,oy)=>{RR(g,ox-r*.18,oy-r*.22,r*.36,r*.44,r*.09);g.fillStyle=lg(g,ox-r*.18,0,ox+r*.18,0,[[0,"#d8d1c4"],[.4,"#fffdf8"],[1,"#cbc3b4"]]);g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
+    g.fillStyle=BOWL[0];g.fillRect(ox-r*.18,oy-r*.03,r*.36,r*.06);g.beginPath();g.moveTo(ox-r*.18,oy-r*.2);g.lineTo(ox-r*.3,oy-r*.27);g.lineTo(ox-r*.18,oy-r*.12);g.fillStyle="#f3efe6";g.fill();g.stroke();g.strokeStyle="#e9e4da";g.lineWidth=r*.05;g.beginPath();g.arc(ox+r*.2,oy,r*.12,-PI/2,PI/2);g.stroke()},{d:1,ink:.4});
+}
+
+/* ================= DOLCI ================= */
+function cyl(g,cx,top,rx,ry,h,side,topc){g.beginPath();g.moveTo(cx-rx,top);g.lineTo(cx-rx,top+h);g.ellipse(cx,top+h,rx,ry,0,PI,0,true);g.lineTo(cx+rx,top);g.closePath();
+  g.fillStyle=lg(g,cx-rx,0,cx+rx,0,[[0,sh(side,-.25)],[.4,sh(side,.12)],[1,sh(side,-.3)]]);g.fill();E(g,cx,top,rx,ry);g.fillStyle=rg(g,cx-rx*.3,top-ry*.5,1,cx,top,rx,[[0,sh(topc,.16)],[1,sh(topc,-.06)]]);g.fill()}
+function dots(g,r,n,cx,cy,rx,ry,col,sz){for(let i=0;i<n;i++){const a=r()*TAU,d=Math.sqrt(r());g.fillStyle=typeof col=="function"?col(r):col;E(g,cx+Math.cos(a)*d*rx,cy+Math.sin(a)*d*ry,sz*(.6+r()*.6),sz*(.4+r()*.4),r()*PI);g.fill()}}
+function region(d){return({tray:[0,-.42,.85,.22],pandoro:[0,-.62,.25,.12],panettone:[0,-.5,.5,.25],glass:[0,-.5,.45,.12],cake:[0,-.3,.75,.28],bar:[0,-.22,.75,.14],flan:[0,-.4,.38,.12],cannolo:[0,-.05,.75,.3],shell:[0,-.15,.5,.3],ribbon:[0,0,.85,.35]}[d.s])||[0,-.12,.78,.34]}
+function drawDessert(g,d,cx,cy,s,seed){
+  const r=mul(seed||7),[c0,c1,c2]=d.c,v=d.v;
+  switch(d.s){
+  case"tray":{const w=s*1.02,top=cy-s*.55,fy=cy-s*.28,fh=s*.62;g.fillStyle="rgba(255,255,255,.5)";RR(g,cx-w-4,fy-2,w*2+8,fh+8,6);g.fill();
+    for(let i=0;i<5;i++){g.fillStyle=i%2?sh(c0,-.05):c1;g.fillRect(cx-w,fy+i*fh/5,w*2,fh/5+1)}
+    g.beginPath();g.moveTo(cx-w*.86,top);g.lineTo(cx+w*.86,top);g.lineTo(cx+w,fy);g.lineTo(cx-w,fy);g.closePath();g.fillStyle=sh(c2,.05);g.fill();
+    dots(g,r,60,cx,(top+fy)/2,w*.85,(fy-top)*.45,sh(c2,-.15,.6),s*.02);g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=2;g.strokeRect(cx-w,fy,w*2,fh);break}
+  case"cannolo":[[-.2,.18,-.28],[.25,.22,.22],[0,-.12,-.04]].forEach(([dx,dy,ro])=>{g.save();g.translate(cx+dx*s,cy+dy*s);g.rotate(ro);const L=s*.95,rr=s*.17;
+    g.fillStyle=c1;E(g,-L/2,0,rr*.55,rr*1.05);g.fill();E(g,L/2,0,rr*.55,rr*1.05);g.fill();
+    RR(g,-L/2+rr*.2,-rr,L-rr*.4,rr*2,rr*.6);g.fillStyle=lg(g,0,-rr,0,rr,[[0,sh(c0,.15)],[.5,c0],[1,sh(c0,-.3)]]);g.fill();
+    dots(g,r,26,0,0,L*.42,rr*.8,sh(c0,-.2,.5),rr*.12);g.fillStyle=c1;E(g,-L/2-rr*.15,0,rr*.45,rr*.95);g.fill();E(g,L/2+rr*.15,0,rr*.45,rr*.95);g.fill();
+    dots(g,r,5,-L/2-rr*.15,0,rr*.3,rr*.7,c2,rr*.12);dots(g,r,5,L/2+rr*.15,0,rr*.3,rr*.7,c2,rr*.12);g.restore()});break;
+  case"flan":{const top=cy-s*.42,bot=cy+s*.2;E(g,cx,bot+s*.06,s*.82,s*.26);g.fillStyle=sh(c1,0,.92);g.fill();
+    g.beginPath();g.moveTo(cx-s*.4,top);g.lineTo(cx-s*.6,bot);g.ellipse(cx,bot,s*.6,s*.19,0,PI,0,true);g.lineTo(cx+s*.4,top);g.closePath();g.fillStyle=lg(g,cx-s*.6,0,cx+s*.6,0,[[0,sh(c0,-.18)],[.4,sh(c0,.1)],[1,sh(c0,-.25)]]);g.fill();
+    E(g,cx,top,s*.4,s*.13);g.fillStyle=c1;g.fill();
+    for(let k=0;k<6;k++){const a=PI*.1+k*PI*.16,xx=cx+Math.cos(a)*s*.4,l=s*(.12+r()*.25);g.strokeStyle=c1;g.lineCap="round";g.lineWidth=s*.07;g.beginPath();g.moveTo(xx,top+Math.sin(a)*s*.12);g.lineTo(xx+(xx-cx)*.08,top+Math.sin(a)*s*.12+l);g.stroke()}break}
+  case"tart":{const rx=s*1.0,ry=s*.42,top=cy-s*.12;cyl(g,cx,top,rx,ry,s*.15,c0,c0);E(g,cx,top,rx*.86,ry*.84);g.fillStyle=rg(g,cx,top-ry*.3,1,cx,top,rx*.9,[[0,sh(c1,.12)],[1,sh(c1,-.1)]]);g.fill();
+    if(v=="lat"){g.save();E(g,cx,top,rx*.86,ry*.84);g.clip();g.translate(cx,top);g.scale(1,ry/rx);[.7,-.7].forEach(a=>{g.save();g.rotate(a);for(let k=-3;k<=3;k++){g.fillStyle="rgba(0,0,0,.12)";g.fillRect(k*rx*.3-rx*.05+3,-rx,rx*.1,rx*2);g.fillStyle=sh(c0,.08);g.fillRect(k*rx*.3-rx*.05,-rx,rx*.1,rx*2)}g.restore()});g.restore()}
+    E(g,cx,top,rx*.93,ry*.91);g.strokeStyle=sh(c0,.1);g.lineWidth=s*.07;g.stroke();break}
+  case"cake":{const rx=s*.85,ry=s*.32,top=cy-s*.3;cyl(g,cx,top,rx,ry,s*.48,c0,c1);
+    if(v=="ring"){E(g,cx,top,rx*.24,ry*.24);g.fillStyle=sh(c0,-.4);g.fill()}
+    if(v=="cassata"){E(g,cx,top,rx,ry);g.strokeStyle="#fff";g.lineWidth=s*.04;g.stroke();for(let k=0;k<14;k++){const a=k/14*PI;g.fillStyle="#fff";E(g,cx+Math.cos(a)*rx,top+Math.sin(a)*ry+s*.03,s*.04,s*.05);g.fill()}}
+    if(d.id=="caprese"){g.strokeStyle="rgba(0,0,0,.25)";g.lineWidth=1;for(let k=0;k<5;k++){g.beginPath();const a=r()*TAU;g.moveTo(cx+Math.cos(a)*rx*.2,top+Math.sin(a)*ry*.2);g.lineTo(cx+Math.cos(a)*rx*.7,top+Math.sin(a)*ry*.7);g.stroke()}}break}
+  case"panettone":{if(v=="low"){E(g,cx,cy+s*.18,s*.85,s*.3);g.fillStyle=sh(c0,-.25);g.fill();g.beginPath();g.ellipse(cx,cy+s*.18,s*.85,s*.6,0,PI,0);g.closePath();g.fillStyle=rg(g,cx-s*.2,cy-s*.3,1,cx,cy,s*.9,[[0,sh(c1,.1)],[1,sh(c0,-.12)]]);g.fill();
+      dots(g,r,22,cx,cy-s*.05,s*.6,s*.25,c2,s*.035);dots(g,r,14,cx,cy-s*.05,s*.6,s*.25,"#efdcae",s*.03);g.strokeStyle=sh(c1,.25);g.lineWidth=s*.04;g.beginPath();g.moveTo(cx-s*.25,cy-s*.1);g.lineTo(cx,cy-s*.32);g.lineTo(cx+s*.25,cy-s*.1);g.closePath();g.stroke();break}
+    const rx=s*.6,ry=s*.2,base=cy+s*.28,h=s*.5;cyl(g,cx,base-h,rx,ry,h,c2,c0);
+    g.strokeStyle="rgba(120,90,50,.35)";g.lineWidth=1;for(let k=1;k<9;k++){const xx=cx-rx+k*rx*2/9;g.beginPath();g.moveTo(xx,base-h);g.lineTo(xx,base+ry*.9*Math.sin(Math.acos(clamp((xx-cx)/rx,-1,1))));g.stroke()}
+    g.beginPath();g.ellipse(cx,base-h,rx*1.08,s*.55,0,PI,0);g.closePath();g.fillStyle=rg(g,cx-rx*.3,base-h-s*.4,1,cx,base-h,rx*1.2,[[0,sh(c1,.1)],[.7,c0],[1,sh(c0,-.25)]]);g.fill();
+    g.strokeStyle=sh(c1,.35);g.lineWidth=s*.05;g.beginPath();g.moveTo(cx-rx*.5,base-h-s*.28);g.quadraticCurveTo(cx,base-h-s*.42,cx+rx*.5,base-h-s*.28);g.moveTo(cx,base-h-s*.5);g.quadraticCurveTo(cx+s*.04,base-h-s*.3,cx,base-h-s*.12);g.stroke();dots(g,r,10,cx,base-h-s*.22,rx*.8,s*.18,"#5a2f1f",s*.03);break}
+  case"pandoro":{const N=16,bt=[],tp=[];for(let k=0;k<=N;k++){const a=k*TAU/N,q=k%2?.8:1;bt.push([cx+Math.cos(a)*s*.72*q,cy+s*.3+Math.sin(a)*s*.72*q*.32]);tp.push([cx+Math.cos(a)*s*.2*q,cy-s*.68+Math.sin(a)*s*.2*q*.32])}
+    const faces=[];for(let k=0;k<N;k++)faces.push(k);faces.sort((a,b)=>Math.sin((a+.5)*TAU/N)-Math.sin((b+.5)*TAU/N));
+    faces.forEach(k=>{const m=(k+.5)*TAU/N;g.beginPath();g.moveTo(...bt[k]);g.lineTo(...bt[k+1]);g.lineTo(...tp[k+1]);g.lineTo(...tp[k]);g.closePath();g.fillStyle=sh(c0,Math.cos(m+.6)*.22);g.fill()});
+    g.beginPath();tp.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=c1;g.fill();dots(g,r,40,cx,cy-s*.55,s*.3,s*.15,"rgba(255,255,255,.85)",s*.025);break}
+  case"cookies":{const pos=[[-.58,.12],[0,.24],[.58,.12],[-.3,-.12],[.3,-.12],[0,-.28]];
+    pos.forEach(([px,py])=>{const X=cx+px*s,Y=cy+py*s;g.save();g.translate(X,Y);g.rotate((r()-.5)*.6);
+      if(v=="oval"){RR(g,-s*.22,-s*.1,s*.44,s*.2,s*.07);g.fillStyle=sh(c0,-.1);g.fill();RR(g,-s*.2,-s*.08,s*.4,s*.14,s*.06);g.fillStyle=c1;g.fill();dots(g,r,3,0,-s*.01,s*.13,s*.04,c2,s*.04)}
+      else if(v=="round"){E(g,0,0,s*.18,s*.13);g.fillStyle=rg(g,-s*.05,-s*.05,1,0,0,s*.2,[[0,sh(c1,.1)],[1,sh(c0,-.15)]]);g.fill();g.strokeStyle=sh(c1,.4);g.lineWidth=1.2;for(let k=0;k<4;k++){g.beginPath();g.moveTo((r()-.5)*s*.2,(r()-.5)*s*.12);g.lineTo((r()-.5)*s*.2,(r()-.5)*s*.12);g.stroke()}}
+      else if(v=="bacio"){E(g,0,s*.04,s*.15,s*.09);g.fillStyle=sh(c0,-.15);g.fill();E(g,0,0,s*.14,s*.04);g.fillStyle=c2;g.fill();g.beginPath();g.ellipse(0,-s*.02,s*.15,s*.13,0,PI,0);g.fillStyle=rg(g,-s*.05,-s*.1,1,0,-s*.03,s*.16,[[0,sh(c1,.1)],[1,c0]]);g.fill()}
+      else if(v=="ricc"){E(g,0,0,s*.2,s*.11);g.fillStyle=sh(c0,-.1);g.fill();E(g,0,-s*.02,s*.18,s*.09);g.fillStyle=c1;g.fill();g.strokeStyle=sh(c0,-.05);g.lineWidth=1.2;for(let k=0;k<5;k++){g.beginPath();g.moveTo((r()-.5)*s*.25,(r()-.5)*s*.1);g.lineTo((r()-.5)*s*.25,(r()-.5)*s*.1);g.stroke()}}
+      else{E(g,0,0,s*.25,s*.11);g.fillStyle=sh(c0,-.12);g.fill();E(g,0,-s*.012,s*.235,s*.095);g.fillStyle=c1;g.fill();g.strokeStyle=sh(c0,-.05,.7);g.lineWidth=1;for(let k=0;k<8;k++){const a=k*PI/4;g.beginPath();g.moveTo(0,-s*.012);g.lineTo(Math.cos(a)*s*.2,-s*.012+Math.sin(a)*s*.08);g.stroke()}E(g,0,-s*.012,s*.1,s*.04);g.stroke()}
+      g.restore()});break}
+  case"balls":{const br=s*.11;if(v=="fritole"){for(let i=0;i<7;i++){const a=i/7*TAU,X=cx+(i?Math.cos(a)*s*.5:0),Y=cy+(i?Math.sin(a)*s*.2:-s*.05);E(g,X,Y,s*.2,s*.17);g.fillStyle=rg(g,X-s*.06,Y-s*.06,1,X,Y,s*.22,[[0,sh(c1,.15)],[1,sh(c0,-.2)]]);g.fill();dots(g,r,6,X,Y-s*.03,s*.12,s*.08,"#5a2f1f",s*.02)}break}
+    [7,6,5,4,3,2,1].forEach((n,j)=>{for(let i=0;i<n;i++){const X=cx+(i-(n-1)/2)*br*1.75+(r()-.5)*br*.4,Y=cy+s*.26-j*br*1.05+(r()-.5)*br*.3;E(g,X,Y,br,br*.9);g.fillStyle=rg(g,X-br*.35,Y-br*.35,1,X,Y,br,[[0,sh(c1,.35)],[.6,c0],[1,sh(c0,-.25)]]);g.fill()}});break}
+  case"bun":
+    if(v=="baba"){[[-.42,.12,.75],[.42,.12,.75],[0,0,1]].forEach(([a,b,k])=>{const X=cx+a*s,Y=cy+b*s,q=s*k*.8;cyl(g,X,Y-q*.05,q*.34,q*.11,q*.3,c0,c0);g.beginPath();g.ellipse(X,Y-q*.05,q*.48,q*.5,0,PI,0);g.closePath();g.fillStyle=rg(g,X-q*.15,Y-q*.4,1,X,Y-q*.1,q*.55,[[0,sh(c1,.3)],[.6,c0],[1,sh(c0,-.3)]]);g.fill()});break}
+    if(v=="bomb"){E(g,cx,cy,s*.6,s*.48);g.fillStyle=rg(g,cx-s*.2,cy-s*.2,1,cx,cy,s*.62,[[0,sh(c1,.2)],[.7,c0],[1,sh(c0,-.3)]]);g.fill();E(g,cx,cy+s*.04,s*.6,s*.08);g.fillStyle=sh(c1,.3,.6);g.fill();dots(g,r,50,cx,cy-s*.1,s*.5,s*.3,"rgba(255,255,255,.85)",s*.018);break}
+    if(v=="pasticciotto"){E(g,cx,cy+s*.05,s*.66,s*.38);g.fillStyle=sh(c0,-.2);g.fill();E(g,cx,cy-s*.02,s*.6,s*.34);g.fillStyle=rg(g,cx-s*.1,cy-s*.15,1,cx,cy,s*.62,[[0,sh(c0,-.25)],[.5,c0],[1,sh(c1,.1)]]);g.fill();break}
+    E(g,cx,cy+s*.08,s*.82,s*.36);g.fillStyle=sh(c0,-.2);g.fill();E(g,cx,cy-s*.05,s*.8,s*.38);g.fillStyle=rg(g,cx-s*.3,cy-s*.3,1,cx,cy,s*.85,[[0,sh(c0,.2)],[1,sh(c0,-.12)]]);g.fill();
+    E(g,cx,cy-s*.12,s*.66,s*.2);g.fillStyle=c1;g.fill();for(let k=0;k<8;k++){E(g,cx-s*.55+k*s*.157,cy-s*.17-Math.sin(k/7*PI)*s*.05,s*.1,s*.08);g.fill()}break;
+  case"glass":{const top=cy-s*.5;g.fillStyle="rgba(255,255,255,.6)";g.fillRect(cx-s*.04,cy+s*.02,s*.08,s*.38);E(g,cx,cy+s*.42,s*.3,s*.08);g.fill();
+    g.beginPath();g.moveTo(cx-s*.5,top);g.quadraticCurveTo(cx-s*.45,cy+s*.08,cx,cy+s*.08);g.quadraticCurveTo(cx+s*.45,cy+s*.08,cx+s*.5,top);g.closePath();g.fillStyle=lg(g,cx-s*.5,0,cx+s*.5,0,[[0,sh(c0,-.12)],[.4,sh(c0,.15)],[1,sh(c0,-.15)]]);g.fill();
+    if(v=="gelato"){[[-.18,-.1,c1],[.2,-.08,c1],[0,-.28,c2]].forEach(([a,b,c])=>{E(g,cx+a*s,top+b*s,s*.24,s*.2);g.fillStyle=rg(g,cx+a*s-s*.08,top+b*s-s*.08,1,cx+a*s,top+b*s,s*.26,[[0,sh(c,.3)],[1,sh(c,-.15)]]);g.fill()})}
+    else{E(g,cx,top,s*.5,s*.11);g.fillStyle=c1;g.fill();if(v=="granita"){dots(g,r,40,cx,top-s*.05,s*.42,s*.12,"rgba(255,255,255,.95)",s*.025);E(g,cx+s*.2,top-s*.05,s*.12,s*.05);g.fillStyle="#f4d93b";g.fill()}}
+    g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=2;g.beginPath();g.moveTo(cx-s*.42,top+s*.08);g.quadraticCurveTo(cx-s*.38,cy,cx-s*.15,cy+s*.05);g.stroke();break}
+  case"shell":{const ax=cx-s*.55,ay=cy+s*.22;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo(cx-s*.25,cy-s*.75,cx+s*.62,cy-s*.18);g.quadraticCurveTo(cx+s*.35,cy+s*.35,ax,ay);g.closePath();g.fillStyle=lg(g,ax,ay,cx+s*.6,cy-s*.3,[[0,sh(c0,-.2)],[.6,sh(c0,.15)],[1,c0]]);g.fill();
+    for(let k=0;k<=12;k++){const t=k/12,ex=(1-t)*(1-t)*ax+2*(1-t)*t*(cx-s*.25)+t*t*(cx+s*.62),ey=(1-t)*(1-t)*ay+2*(1-t)*t*(cy-s*.75)+t*t*(cy-s*.18);g.strokeStyle=sh(c0,-.35,.6);g.lineWidth=s*.02;g.beginPath();g.moveTo(ax+s*.05,ay-s*.03);g.quadraticCurveTo((ax+ex)/2+s*.06,(ay+ey)/2+s*.06,ex,ey);g.stroke()}break}
+  case"roll":
+    if(v=="gubana"){E(g,cx,cy+s*.06,s*.8,s*.42);g.fillStyle=sh(c0,-.3);g.fill();E(g,cx,cy,s*.78,s*.4);g.fillStyle=rg(g,cx-s*.2,cy-s*.15,1,cx,cy,s*.8,[[0,sh(c1,.15)],[1,c0]]);g.fill();
+      g.strokeStyle=sh(c0,-.35);g.lineWidth=s*.05;g.lineCap="round";g.beginPath();for(let a=0;a<6*PI;a+=.15){const rr=a/(6*PI)*s*.7;const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.52;a?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();break}
+    RR(g,cx-s*.95,cy-s*.22,s*1.7,s*.5,s*.24);g.fillStyle=lg(g,0,cy-s*.25,0,cy+s*.3,[[0,sh(c0,.2)],[.6,c0],[1,sh(c0,-.3)]]);g.fill();
+    g.strokeStyle=sh(c0,-.25);g.lineWidth=s*.03;for(let k=0;k<6;k++){g.beginPath();g.moveTo(cx-s*.7+k*s*.25,cy-s*.18);g.lineTo(cx-s*.6+k*s*.25,cy+s*.05);g.stroke()}
+    E(g,cx+s*.75,cy+s*.03,s*.16,s*.24);g.fillStyle=c1;g.fill();g.strokeStyle=sh(c0,-.1);g.lineWidth=s*.025;g.beginPath();for(let a=0;a<4*PI;a+=.2){const rr=a/(4*PI);g.lineTo(cx+s*.75+Math.cos(a)*rr*s*.14,cy+s*.03+Math.sin(a)*rr*s*.22)}g.stroke();break;
+  case"ribbon":
+    if(v=="cart"){[[-.48,.1,.62],[.48,.12,.62],[0,-.12,.75]].forEach(([a,b,k])=>rosetta(g,cx+a*s,cy+b*s,s*k,c0,c1,r));break}
+    for(let i=0;i<5;i++){g.save();g.translate(cx+(r()-.5)*s*.9,cy+(r()-.5)*s*.35);g.rotate((r()-.5)*1.4);g.beginPath();const L=s*.33,Hh=s*.12;for(let k=0;k<=16;k++)g.lineTo(-L+k/16*2*L,-Hh+Math.sin(k*1.6)*s*.012);for(let k=16;k>=0;k--)g.lineTo(-L+k/16*2*L,Hh+Math.sin(k*1.6)*s*.012);g.closePath();
+      g.fillStyle=lg(g,0,-Hh,0,Hh,[[0,sh(c1,.1)],[1,sh(c0,-.08)]]);g.fill();dots(g,r,7,0,0,s*.28,s*.09,sh(c1,.3,.8),s*.035);g.strokeStyle=sh(c0,-.2);g.lineWidth=1.5;g.beginPath();g.moveTo(-s*.1,0);g.lineTo(s*.1,0);g.stroke();g.restore()}break;
+  case"disc":{const rx=s*.95,ry=s*.38,top=cy-s*.06;cyl(g,cx,top,rx,ry,s*.11,c0,c1);
+    if(v=="crumb"){for(let i=0;i<90;i++){const a=r()*TAU,dd=Math.sqrt(r())*.92;E(g,cx+Math.cos(a)*dd*rx,top+Math.sin(a)*dd*ry,s*.05,s*.035);g.fillStyle=sh(c1,(r()-.5)*.35);g.fill()}dots(g,r,10,cx,top,rx*.8,ry*.8,c2,s*.045)}
+    if(v=="seadas"){for(let k=0;k<24;k++){const a=k/24*TAU;E(g,cx+Math.cos(a)*rx*.97,top+Math.sin(a)*ry*.97,s*.07,s*.05);g.fillStyle=sh(c0,-.05);g.fill()}E(g,cx,top,rx*.7,ry*.7);g.fillStyle=sh(c1,.1);g.fill()}
+    if(v=="panforte")dots(g,r,30,cx,top,rx*.85,ry*.85,"rgba(150,110,70,.35)",s*.04);
+    if(v=="casta"){g.strokeStyle="rgba(0,0,0,.25)";g.lineWidth=1;for(let k=0;k<6;k++){g.beginPath();g.moveTo(cx+(r()-.5)*rx,top+(r()-.5)*ry);g.lineTo(cx+(r()-.5)*rx,top+(r()-.5)*ry);g.stroke()}}break}
+  case"bar":{const L=cx-s*.85,Rr=cx+s*.75,ft=cy-s*.08,fb=cy+s*.26,bk=s*.22;g.beginPath();g.moveTo(Rr,ft);g.lineTo(Rr+s*.15,ft-bk);g.lineTo(Rr+s*.15,fb-bk);g.lineTo(Rr,fb);g.closePath();g.fillStyle=sh(c0,-.12);g.fill();
+    g.fillStyle=c0;g.fillRect(L,ft,Rr-L,fb-ft);dots(g,r,26,(L+Rr)/2,(ft+fb)/2,(Rr-L)*.46,(fb-ft)*.42,q=>q()>.5?"#d8b48a":"#a8733f",s*.05);
+    g.beginPath();g.moveTo(L,ft);g.lineTo(L+s*.15,ft-bk);g.lineTo(Rr+s*.15,ft-bk);g.lineTo(Rr,ft);g.closePath();g.fillStyle=c2;g.fill();break}
+  case"zeppola":{E(g,cx,cy+s*.05,s*.78,s*.38);g.fillStyle=sh(c0,-.3);g.fill();E(g,cx,cy,s*.76,s*.36);g.fillStyle=rg(g,cx-s*.2,cy-s*.15,1,cx,cy,s*.8,[[0,sh(c0,.25)],[1,c0]]);g.fill();
+    g.strokeStyle=sh(c0,-.2);g.lineWidth=s*.025;for(let k=0;k<22;k++){const a=k/22*TAU;g.beginPath();g.moveTo(cx+Math.cos(a)*s*.35,cy+Math.sin(a)*s*.16);g.lineTo(cx+Math.cos(a)*s*.7,cy+Math.sin(a)*s*.33);g.stroke()}
+    E(g,cx,cy-s*.06,s*.34,s*.18);g.fillStyle=c1;g.fill();E(g,cx,cy-s*.1,s*.24,s*.12);g.fillStyle=sh(c1,.15);g.fill();break}
+  }
+}
+/* la cartellata: un nastro con le tasche pizzicate, arrotolato a rosa */
+function rosetta(g,cx,cy,s,c0,c1,r){const n=15;for(let k=n;k>=0;k--){const a=k*.95,rr=s*.06+k*s*.026,px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.62,cs=s*(.09+k*.004);
+    g.save();g.translate(px,py);g.rotate(a+PI/2);
+    g.beginPath();for(let j=0;j<=12;j++){const t=j/12*TAU,q=1+.12*Math.sin(t*6);g.lineTo(Math.cos(t)*cs*1.25*q,Math.sin(t)*cs*.8*q)}g.closePath();g.fillStyle=lg(g,0,-cs,0,cs,[[0,sh(c0,.22)],[1,sh(c0,-.18)]]);g.fill();g.strokeStyle="rgba(110,60,25,.55)";g.lineWidth=1;g.stroke();
+    E(g,0,cs*.05,cs*.72,cs*.4);g.fillStyle=c1;g.fill();E(g,-cs*.2,-cs*.08,cs*.22,cs*.08);g.fillStyle="rgba(255,230,210,.45)";g.fill();g.restore()}}
+
+function topp(g,k,X,Y,s,r){
+  const c=n=>g.fillStyle=n;
+  switch(k){
+  case"pistacchi":for(let i=0;i<4;i++){c(sh("#8ab352",(r()-.5)*.4));E(g,X+(r()-.5)*s*.08,Y+(r()-.5)*s*.05,s*.025,s*.017,r()*PI);g.fill()}break;
+  case"canditi":for(let i=0;i<2;i++){c(["#e8892c","#6aa84f","#d23b3b","#f2c230"][Math.floor(r()*4)]);RR(g,X+(r()-.5)*s*.06,Y+(r()-.5)*s*.04,s*.055,s*.04,2);g.fill()}break;
+  case"ciliegie":E(g,X,Y,s*.075,s*.07);g.fillStyle=rg(g,X-s*.02,Y-s*.02,1,X,Y,s*.08,[[0,"#e2445c"],[1,"#8a0f22"]]);g.fill();c("rgba(255,255,255,.7)");E(g,X-s*.025,Y-s*.025,s*.015,s*.01);g.fill();break;
+  case"diavolilli":for(let i=0;i<5;i++){c(["#e84a6f","#3fa7d6","#f2c230","#7fb069","#ffffff","#a463c9"][Math.floor(r()*6)]);E(g,X+(r()-.5)*s*.09,Y+(r()-.5)*s*.06,s*.016,s*.006,r()*PI);g.fill()}break;
+  case"pinoli":for(let i=0;i<3;i++){c(sh("#efdcae",(r()-.5)*.2));E(g,X+(r()-.5)*s*.07,Y+(r()-.5)*s*.04,s*.026,s*.012,r()*PI);g.fill()}if(r()<.4){g.strokeStyle="#5c7a3a";g.lineWidth=1.4;g.beginPath();g.moveTo(X,Y);g.lineTo(X+s*.05,Y-s*.02);g.stroke()}break;
+  case"cioccolato":c("#3d2114");E(g,X,Y,s*.045,s*.03);g.fill();c("rgba(255,255,255,.3)");E(g,X-s*.012,Y-s*.01,s*.012,s*.006);g.fill();break;
+  case"panna":[[.07,.035,0],[.05,.028,-.03],[.03,.02,-.055]].forEach(([a,b,o])=>{E(g,X,Y+o*s,a*s,b*s);g.fillStyle=rg(g,X-a*s*.3,Y+o*s-b*s*.4,1,X,Y+o*s,a*s,[[0,"#ffffff"],[1,"#ece6da"]]);g.fill()});break;
+  case"frutti":for(let i=0;i<3;i++){const px=X+(r()-.5)*s*.08,py=Y+(r()-.5)*s*.05,cc=["#c7243a","#3b3f8f","#d9344f"][Math.floor(r()*3)];E(g,px,py,s*.032,s*.03);g.fillStyle=rg(g,px-s*.01,py-s*.01,1,px,py,s*.035,[[0,sh(cc,.3)],[1,cc]]);g.fill()}break;
+  case"amaretti":E(g,X,Y,s*.07,s*.045);g.fillStyle=rg(g,X-s*.02,Y-s*.02,1,X,Y,s*.07,[[0,"#e8c48c"],[1,"#b57a3c"]]);g.fill();break;
+  }
+}
+const DRZ={miele:"rgba(226,160,28,.7)",vincotto:"rgba(70,22,26,.82)"};
+function dessertSprite(d,s,seed){return sprite("des-"+d.id+seed,s*2.9,s*2.2,s*1.45,s*1.25,(g,ox,oy)=>drawDessert(g,d,ox,oy,s,seed),{d:1.8,ink:.5,s:seed%7})}
+function drawFull(cx,cy,s,raw){const d=S.d,b=R*.95,k=s/b;const sp=dessertSprite(d,b,S.seed);
+  if(raw||S.drz.length){const t=tmp(sp),g=t.g;g.globalCompositeOperation="source-atop";if(raw){g.fillStyle=raw;g.fillRect(0,0,t.c.width,t.c.height)}
+    if(S.drz.length){g.save();g.scale(DPR,DPR);let L=0;S.drz.forEach(l=>{g.strokeStyle=DRZ[l.k]||DRZ.miele;g.lineWidth=b*.09;g.lineCap="round";g.lineJoin="round";g.beginPath();l.p.forEach((p,i)=>{i?g.lineTo(sp.ox+p[0]*b,sp.oy+p[1]*b):g.moveTo(sp.ox+p[0]*b,sp.oy+p[1]*b);L++});g.stroke()});
+      g.fillStyle=DRZ[S.drz[0].k]||DRZ.miele;g.globalAlpha=Math.min(.35,L/400);g.fillRect(0,0,sp.w,sp.h);g.globalAlpha=1;g.restore()}
+    put({c:t.c,w:sp.w,h:sp.h,ox:sp.ox,oy:sp.oy},cx,cy,0,k,k)}
+  else put(sp,cx,cy,0,k,k);
+  S.deco.forEach(o=>topp(x,o.k,cx+o.u*s,cy+o.v*s,s,mul(o.sd)));
+  S.dust.forEach(o=>{x.fillStyle=o.c;x.fillRect(cx+o.u*s,cy+o.v*s,1.7,1.7)});
+  if(S.sugarAll){const r=mul(5);x.fillStyle="rgba(255,255,255,.85)";for(let i=0;i<260;i++){const a=r()*TAU,dd=Math.sqrt(r());x.fillRect(cx+Math.cos(a)*dd*s*.7,cy-s*.2+Math.sin(a)*dd*s*.55,1.8,1.8)}}}
+const TMP={};function tmp(sp){const k=sp.c.width+"x"+sp.c.height;let t=TMP[k];if(!t){const c=document.createElement("canvas");c.width=sp.c.width;c.height=sp.c.height;t=TMP[k]={c,g:c.getContext("2d")}}t.g.globalCompositeOperation="source-over";t.g.clearRect(0,0,t.c.width,t.c.height);t.g.drawImage(sp.c,0,0);return t}
+function thumb(d,w,h){const c=document.createElement("canvas");c.width=w*2;c.height=h*2;const g=c.getContext("2d");g.scale(2,2);const s=h*.36;
+  const pc=document.createElement("canvas");pc.width=w*2;pc.height=h*2;const pg=pc.getContext("2d");pg.scale(2,2);
+  E(pg,w/2,h*.5+s*.36,s*1.26,s*.48);pg.fillStyle="#fffdf8";pg.fill();pg.strokeStyle=BOWL[0];pg.lineWidth=Math.max(1.5,s*.04);pg.stroke();drawDessert(pg,d,w/2,h*.5,s,d.id.length*97+3);wc(pc,{k:2,d:1.4,ink:.5});g.drawImage(pc,0,0,w,h);return c}
+
+/* ================= AUDIO ================= */
+const PENTA=[261.63,293.66,329.63,392,440,523.25,587.33];
+const CH=[[130.81,196,329.63],[110,164.81,261.63],[87.31,130.81,220],[98,146.83,246.94]];
+const A={c:null,on:true,m:null,ng:null,
+  init(){if(this.c)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();this.c=c;const m=c.createGain();m.gain.value=.55;
+    const d=c.createDelay(1);d.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.38;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1600;
+    m.connect(c.destination);m.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(c.destination);this.m=m;
+    const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+    const n=c.createBufferSource();n.buffer=b;n.loop=true;const nf=c.createBiquadFilter();nf.type="bandpass";nf.frequency.value=700;nf.Q.value=.6;const ng=c.createGain();ng.gain.value=0;n.connect(nf);nf.connect(ng);ng.connect(m);n.start();this.ng=ng;
+    this.pad();setInterval(()=>this.pad(),9500);setInterval(()=>{if(Math.random()<.45)this.chime()},3800)}catch(e){this.c=null}},
+  note(f,dur,type,vol,att){if(!this.c||!this.on)return;try{const c=this.c,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+dur+.1)}catch(e){}},
+  pad(){pick(CH).forEach(f=>this.note(f,10,"sine",.03,3.2))},
+  chime(){this.note(pick(PENTA)*2,2.8,"sine",.022,.01)},
+  pluck(i){this.note(PENTA[((i|0)%7+7)%7]*(i>6?2:1),1.4,"triangle",.07,.006)},
+  chord(){[0,2,4].forEach((k,i)=>setTimeout(()=>this.pluck(k+3),i*110))},
+  swish(v){if(this.ng&&this.c)this.ng.gain.setTargetAtTime(this.on?v*.06:0,this.c.currentTime,.08)},
+  toggle(){this.on=!this.on;if(this.m)this.m.gain.setTargetAtTime(this.on?.55:0,this.c.currentTime,.2);document.querySelectorAll("#wave,.wv").forEach(e=>e.style.display=this.on?"":"none")}
+};
+
+/* ================= STATO ================= */
+let cooked=new Set(),learned=new Set();try{cooked=new Set(JSON.parse(localStorage.getItem("pianopiano.v2")||"[]"))}catch(e){}
+const saveC=()=>{try{localStorage.setItem("pianopiano.v2",JSON.stringify([...cooked]))}catch(e){}};
+const S={scr:"home",d:null,si:0,st:null,mix:null,deco:[],dust:[],drz:[],sugarAll:false,rolled:false,seed:1,ptr:{x:0,y:0,down:false},fi:0,perf:0,judg:0,tool:null,anim:[]};
+let P=[];
+function show(id){document.querySelectorAll(".sheet,#panel").forEach(s=>s.classList.toggle("on",s.id==id));S.scr=id;$("#snd").style.display=id=="panel"?"none":"";requestAnimationFrame(measure)}
+function measure(){const p=$("#panel");PT=S.scr=="panel"?p.getBoundingClientRect().height:0;const sh2=document.querySelector(".sheet.on");SH=sh2?sh2.getBoundingClientRect().height:0;regionCalc()}
+new ResizeObserver(measure).observe(document.body);document.querySelectorAll(".sheet,#panel").forEach(s=>new ResizeObserver(measure).observe(s));
+
+function home(){$("#count").textContent=`${cooked.size} di ${D.length} dolci`;show("home")}
+function pickScr(){$("#moodline").textContent=MOOD+" Scegli con calma.";
+  const un=shuffle(D.filter(d=>!cooked.has(d.id))),done=shuffle(D.filter(d=>cooked.has(d.id)));const ch=[...un,...done].slice(0,3);
+  const box=$("#cards");box.innerHTML="";ch.forEach(d=>{const b=document.createElement("button");b.className="card";b.appendChild(thumb(d,96,72));const t=document.createElement("span");t.innerHTML=`<b>${d.n}</b><small>${d.r}${d.city!=d.r?" · "+d.city:""}${cooked.has(d.id)?" · già nel ricettario":""}</small>`;b.appendChild(t);b.onclick=()=>intro(d);box.appendChild(b)});show("pick")}
+function intro(d){S.d=d;S.seed=Math.random()*1e9|0;S.fi=Math.floor(Math.random()*d.f.length);S.deco=[];S.dust=[];S.drz=[];S.sugarAll=false;
+  $("#in").textContent=d.n;$("#ir").textContent=d.r+(d.city!=d.r?" · "+d.city:"");$("#if").textContent=d.f[S.fi];
+  $("#ich").innerHTML=[...new Set(d.st.filter(s=>s[0]=="add").flatMap(s=>s[1].split(",")))].map(i=>`<span>${i}</span>`).join("");
+  $("#dn").textContent=d.n;$("#dr").textContent=d.r+(d.city!=d.r?" · "+d.city:"");show("intro")}
+function startRecipe(){S.si=-1;S.mix={c:hex("#f4efe4"),lvl:0,cols:[]};S.deco=[];S.dust=[];S.drz=[];S.sugarAll=false;S.rolled=false;S.loaves=false;S.perf=0;S.judg=0;S.anim=[];$("#dots").innerHTML=S.d.st.map(()=>"<i></i>").join("");nextStep()}
+function nextStep(){const d=S.d;S.si++;if(S.si>=d.st.length)return finish();
+  const [ty,arg,txt,tip,sign]=d.st[S.si];const st={ty,arg,p:0,done:false,t:0,tip:tip||pick(TIPS[ty]||TIPS.trace),trail:[]};
+  if(ty=="add"){st.items=shuffle(arg.split(",")).map((nm,i)=>({n:nm,c:hex(I[nm]||"#e8dcc0"),i,used:false}));st.arr=0;st.q=[]}
+  if(ty=="stir"){st.la=null;st.rot=0}
+  if(ty=="knead"){st.cnt=0;st.sq=0;st.side=1}
+  if(ty=="trace"){const [mode,pat]=arg.split(":");st.mode=mode;st.pat=pat;st.pts=pattern(pat);st.rope=[]}
+  if(ty=="pour")st.lvl=0;
+  if(ty=="watch"){st.v=0;st.kind=arg;st.sign=sign||WATCH[arg].s;st.msg=""}
+  if(ty=="dip"){const [it,n,rg2]=arg.split(":"),[a,b]=rg2.split("-").map(Number);st.item=it;st.n=+n;st.min=a;st.max=b;st.k=0;st.soak=0;st.depth=0;st.placed=[];st.msg=""}
+  if(ty=="deco")st.n=0;
+  if(ty=="dust"){st.cells=new Set();st.col={cacao:"rgba(80,45,28,.9)",zucchero:"rgba(255,255,255,.95)",cannella:"rgba(150,85,40,.85)"}[arg]||"#fff"}
+  if(ty=="drizzle"){st.len=0;st.cur=null}
+  if(ty=="shake"){st.ang=0;st.va=0}
+  if(ty=="flip")st.ang=0;
+  S.st=st;S.tool={x:CX+R*.35,y:CY-R*.05};
+  $("#ins").textContent=txt;$("#hint").textContent=ty=="watch"?st.sign:ty=="trace"?TRH[st.mode]:ty=="dip"?"Tieni premuto per immergere, lascia per sollevare.":HINT[ty];
+  $("#tip").textContent=st.tip;$("#bar i").style.width="0%";const pn=$("#panel");pn.classList.remove("done","ready","act");if(ty=="watch"){pn.classList.add("act");$("#act").textContent=WATCH[arg].b}
+  $("#next").textContent="Continua";[...$("#dots").children].forEach((e,i)=>{e.className=i<S.si?"d":i==S.si?"c":""});
+  if(S.scr!="panel")show("panel");else requestAnimationFrame(measure)}
+function complete(word){const st=S.st;if(st.done)return;st.done=true;st.p=1;$("#tip").textContent=(word?word+" ":"")+st.tip;const pn=$("#panel");pn.classList.add("done");pn.classList.remove("ready");A.chord();A.swish(0);
+  if(st.ty=="whisk"){S.mix.c=mixc(S.mix.c,[255,255,255],.2);S.mix.lvl=Math.min(1,S.mix.lvl+.12)}
+  if(["stir","whisk","knead"].includes(st.ty))S.mix.cols=[];
+  if(st.ty=="roll")S.rolled=true;if(st.ty=="trace"&&st.pat=="logs")S.loaves=true;if(st.ty=="watch"&&(st.kind=="forno"||st.kind=="frittura"))S.rolled=false;
+  if(st.ty=="shake")S.sugarAll=true;
+  sparkle(CX,CY-R*.3,16);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}requestAnimationFrame(measure)}
+function finish(){const d=S.d;cooked.add(d.id);saveC();
+  $("#fn").textContent=d.n;$("#fr").textContent=d.r+(d.city!=d.r?" · "+d.city:"");$("#ff").textContent=pick(d.f.filter((_,i)=>i!=S.fi));
+  $("#fw").textContent=d.w[0];$("#fwd").textContent=d.w[1];
+  $("#fs").textContent=S.judg?`Momenti giusti colti: ${S.perf} su ${S.judg}. ${S.perf==S.judg?"Mano da pasticcere.":"La prossima volta guarda i segni."} · Ricettario: ${cooked.size} di ${D.length}`:`Ricettario: ${cooked.size} di ${D.length}`;
+  S.st=null;show("fin");sparkle(CX,CY-R*.3,40);A.chord();setTimeout(()=>A.chord(),500)}
+function book(){const by={};D.forEach(d=>(by[d.r]=by[d.r]||[]).push(d));const box=$("#blist");box.innerHTML="";
+  Object.keys(by).sort((a,b)=>a.localeCompare(b,"it")).forEach(rg2=>{const sec=document.createElement("div");sec.className="reg";sec.innerHTML=`<h3>${rg2}</h3>`;
+    by[rg2].forEach(d=>{const on=cooked.has(d.id),det=document.createElement("details");det.className=on?"":"no";const su=document.createElement("summary");su.appendChild(thumb(d,72,54));const sp=document.createElement("span");sp.textContent=d.n+(on?"":" · da preparare");su.appendChild(sp);det.appendChild(su);
+      const body=document.createElement("div");if(on)d.f.forEach(f=>{const p=document.createElement("p");p.textContent=f;body.appendChild(p)});else{const p=document.createElement("p");p.textContent="Preparalo per scoprire le sue storie.";body.appendChild(p);const bt=document.createElement("button");bt.className="ghost";bt.textContent="Preparalo ora";bt.style.marginTop="8px";bt.onclick=()=>intro(d);body.appendChild(bt)}
+      det.appendChild(body);sec.appendChild(det)});box.appendChild(sec)});
+  const gl=D.filter(d=>cooked.has(d.id)).map(d=>`<dt>${d.w[0]}</dt><dd>${d.w[1]}</dd>`).join("");$("#glist").innerHTML=gl||"<dd style='margin-top:8px'>Ogni dolce che prepari ti insegna una parola.</dd>";
+  show("book");$("#book").scrollTop=0}
+
+/* ================= FORME ================= */
+function pattern(k){const pts=[];const add=(u,v,g)=>pts.push({u,v,g,hit:false});
+  if(k=="ring")for(let i=0;i<30;i++){const a=i/30*TAU;add(Math.cos(a)*.62,Math.sin(a)*.62,0)}
+  else if(k=="balls")[[-.6,-.35],[0,-.45],[.6,-.35],[-.32,.42],[.32,.42]].forEach(([a,b],gi)=>{for(let i=0;i<10;i++){const t=i/10*TAU;add(a+Math.cos(t)*.2,b+Math.sin(t)*.2,gi)}});
+  else if(k=="discs")[[-.5,0],[.5,0]].forEach(([a,b],gi)=>{for(let i=0;i<14;i++){const t=i/14*TAU;add(a+Math.cos(t)*.36,b+Math.sin(t)*.6,gi)}});
+  else if(k=="logs")[-.4,.4].forEach((b,gi)=>{for(let i=0;i<14;i++)add(-.8+i/13*1.6,b,gi)});
+  else if(k=="diag")for(let j=0;j<5;j++)for(let i=0;i<6;i++)add(-.72+j*.36+i/5*.2,-.65+i/5*1.3,j);
+  else if(k=="lines")for(let j=0;j<4;j++)for(let i=0;i<10;i++)add(-.85+i/9*1.7,-.6+j*.4,j);
+  else if(k=="spiral")for(let i=0;i<44;i++){const a=i/44*TAU*2.3,rr=.1+i/44*.75;add(Math.cos(a)*rr,Math.sin(a)*rr,0)}
+  else if(k=="lattice")[1,-1].forEach((dir,q)=>{for(let j=-1;j<=1;j++)for(let i=0;i<7;i++){const t=-.6+i/6*1.2;add(t*.8+j*.38*dir,t*dir*.9,q*3+j+1)}});
+  else if(k=="cross")[1,-1].forEach((dir,gi)=>{for(let i=0;i<9;i++){const t=-.4+i/8*.8;add(t,t*dir*.9,gi)}});
+  else if(k=="tri"){const V=[[0,-.45],[.42,.3],[-.42,.3],[0,-.45]];for(let e=0;e<3;e++)for(let i=0;i<7;i++){const t=i/7;add(lerp(V[e][0],V[e+1][0],t),lerp(V[e][1],V[e+1][1],t),0)}}
+  else if(k=="ribbon")for(let i=0;i<9;i++)add(-.84+i*.21,Math.sin(i*.9)*.08,i);
+  return pts}
+const PX=u=>CX+u*R,PY=v=>CY+v*R*.5;
+
+/* ================= PARTICELLE ================= */
+function sparkle(cx,cy,n){if(RM)n=Math.min(n,6);for(let i=0;i<n;i++){const a=rnd(TAU),sp=rnd(.4,2.2);P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,l:0,m:rnd(50,90),r:rnd(1.5,3.5),c:pick(["#fff6c8","#e9b91f","#ffffff","#bcd3f7"]),k:"s"})}}
+function puff(cx,cy,c,n){if(RM)n=Math.min(n,3);for(let i=0;i<n;i++){const a=rnd(TAU),sp=rnd(.3,1.6);P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.5-.6,l:0,m:rnd(30,60),r:rnd(3,8),c,k:"p"})}}
+function drawP(){P=P.filter(p=>p.l<p.m);P.forEach(p=>{p.l++;p.x+=p.vx;p.y+=p.vy;p.vy+=p.k=="d"?.08:.015;p.vx*=.98;const a=1-p.l/p.m;
+  if(p.k=="s"){x.fillStyle=p.c;x.globalAlpha=a;x.save();x.translate(p.x,p.y);x.rotate(p.l*.05);x.fillRect(-p.r,-p.r*.25,p.r*2,p.r*.5);x.fillRect(-p.r*.25,-p.r,p.r*.5,p.r*2);x.restore()}
+  else{x.globalAlpha=a*.6;x.fillStyle=typeof p.c=="string"?p.c:rgb(p.c);x.beginPath();x.arc(p.x,p.y,p.r*(p.k=="d"?.35:1+p.l/p.m),0,TAU);x.fill()}});x.globalAlpha=1}
+
+/* ================= SCENE DI LAVORO ================= */
+function doughCol(){return S.mix.lvl>0?mixc(S.mix.c,hex("#efe4cc"),.35):hex("#efe4cc")}
+function dough(cx,cy,rx,ry,c,lumps,seed=3){E(x,cx,cy+ry*.4,rx*1.02,ry*.55);x.fillStyle="rgba(80,50,20,.18)";x.fill();
+  wash(x,cx,cy,rx,ry,rgb(c),seed);wash(x,cx-rx*.25,cy-ry*.3,rx*.5,ry*.38,rgb(mixc(c,[255,255,255],.35)),seed+5,.6,false);
+  const r=mul(21);for(let i=0;i<lumps;i++){const a=r()*TAU,d=r()*.7;E(x,cx+Math.cos(a)*d*rx,cy+Math.sin(a)*d*ry,rx*.12,ry*.12);x.fillStyle=rgb(mixc(c,[0,0,0],.1),.45);x.fill()}}
+function itemPos(st,i){const n=st.items.length,sp=Math.min(W*.92,R*3.3)/n,top=Math.max(TY,PT);return{x:CX-sp*(n-1)/2+i*sp,y:top+R*.42,r:Math.min(R*.3,sp*.4)}}
+function drawBowl(t,st){const {back,rim}=bowlSprites();put(back,CX,CY);const m=S.mix,r=R,cx=CX,cy=CY;
+  if(m.lvl>0){x.save();E(x,cx,cy+r*.02,r*.93,r*.31);x.clip();const lv=m.lvl,sy=cy+r*.02+(1-lv)*r*.16,rx=r*.93*(.72+.28*lv),ry=r*.31*(.72+.28*lv);
+    let col=m.c;if(st&&st.ty=="whisk")col=mixc(col,[255,255,255],st.p*.2);
+    wash(x,cx,sy,rx,ry,rgb(col),7,1,false);wash(x,cx-rx*.25,sy-ry*.3,rx*.5,ry*.4,rgb(mixc(col,[255,255,255],.25)),9,.5,false);
+    if(st&&st.ty=="stir"&&m.cols.length)m.cols.slice(-4).forEach((c,i)=>{x.strokeStyle=rgb(c,(1-st.p)*.7);x.lineWidth=r*.05;x.lineCap="round";x.beginPath();for(let a=0;a<3*PI;a+=.15){const rr=a/(3*PI)*rx*.9,an=a+st.rot+i*TAU/4;x.lineTo(cx+Math.cos(an)*rr,sy+Math.sin(an)*rr*ry/rx)}x.stroke()});
+    if(st&&st.ty=="stir"){x.strokeStyle=rgb(mixc(col,[0,0,0],.15),.35);x.lineWidth=1.5;for(let k=1;k<4;k++){x.beginPath();x.ellipse(cx,sy,rx*k/4.3,ry*k/4.3,0,st.rot+k,st.rot+k+2.2);x.stroke()}}
+    if(st&&st.ty=="whisk"){const q=mul(9);for(let i=0;i<Math.floor(st.p*80);i++){const a=q()*TAU,d=Math.sqrt(q());x.fillStyle=`rgba(255,255,255,${.4+q()*.4})`;x.beginPath();x.arc(cx+Math.cos(a)*d*rx*.9,sy+Math.sin(a)*d*ry*.9,1+q()*r*.03,0,TAU);x.fill()}
+      if(st.p>.6){x.strokeStyle=rgb(mixc(col,[0,0,0],.12),.5);x.lineWidth=r*.03;x.beginPath();for(let k=0;k<20;k++)x.lineTo(cx-rx*.5+k*rx*.05,sy+Math.sin(k*.7+t)*ry*.25);x.stroke()}}
+    x.restore()}
+  put(rim,CX,CY)}
+function drawItems(t,st){st.items.forEach((it,i)=>{if(it.used)return;const p=itemPos(st,i),bob=Math.sin(t*1.5+i)*1.5;put(jarSprite(it.n,rgb(it.c)),p.x,p.y+bob,0,p.r/(R*.3),p.r/(R*.3));
+  x.font=`700 ${clamp(p.r*.48,12,14)}px Nunito,sans-serif`;x.textAlign="center";x.fillStyle="rgba(60,40,30,.85)";x.fillText(it.n,p.x,p.y+p.r*1.35)})}
+function addAnim(dt,t,st){if(!st.q.length){hand("open",W*.8+Math.sin(t)*3,H-R*.35,1);return}
+  const a=st.q[0];a.t+=dt/1.7;const k=a.t,rest={x:W*.8,y:H-R*.35},jar={x:a.x0,y:a.y0},over={x:CX+R*.45,y:CY-R*.85};let hx,hy,rot=0,carry=k>.3&&k<1;
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  if(k<.3){const u=ease(k/.3);hx=lerp(rest.x,jar.x,u);hy=lerp(rest.y,jar.y+R*.1,u)}
+  else if(k<.55){const u=ease((k-.3)/.25);hx=lerp(jar.x,over.x,u);hy=lerp(jar.y+R*.1,over.y,u)-Math.sin(u*PI)*R*.3}
+  else if(k<.85){hx=over.x;hy=over.y;rot=-Math.sin(clamp((k-.55)/.3,0,1)*PI)*1.1}
+  else{const u=ease((k-.85)/.15);hx=lerp(over.x,rest.x,u);hy=lerp(over.y,rest.y,u)}
+  hand("open",hx,hy,1);
+  if(carry){const js=jarSprite(a.it.n,rgb(a.it.c));put(js,hx-R*.02,hy-R*.12,rot,.9,.9);x.save();x.translate(hx,hy);cap(x,-R*.16,R*.05,-R*.05,-R*.12,R*.09,SKIN[0]);x.restore()}
+  if(k>.6&&k<.82){const sx=hx-R*.32,sy=hy-R*.1;x.strokeStyle=rgb(a.it.c);x.lineWidth=R*.06;x.lineCap="round";x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(sx-R*.05+Math.sin(t*12)*2,(sy+CY)/2,CX+R*.05,CY);x.stroke();x.strokeStyle="rgba(84,60,48,.3)";x.lineWidth=1;x.stroke();if(!a.splash){a.splash=1;A.swish(.35)}}
+  if(k>=.82&&!a.added){a.added=1;A.swish(0);const m=S.mix;m.c=m.lvl>0?mixc(m.c,a.it.c,.4):a.it.c.slice();m.lvl=Math.min(1,m.lvl+.2);m.cols.push(a.it.c);puff(CX,CY,a.it.c,8);A.pluck(5);st.arr++;st.p=st.arr/st.items.length}
+  if(k>=1){st.q.shift();if(st.arr>=st.items.length&&!st.q.length)complete()}}
+function drawBoard(t,st){put(boardSprite(),CX,CY);const c=doughCol();
+  if(st.ty=="knead"){const sq=st.sq;dough(CX,CY,R*.5*(1+.22*sq),R*.32*(1-.18*sq),c,Math.round((1-st.p)*9));x.strokeStyle=rgb(mixc(c,[0,0,0],.15),.5);x.lineWidth=2;x.beginPath();x.arc(CX,CY-R*.05,R*.25*(1+.2*sq),PI*.15,PI*.85);x.stroke();
+    const pL=st.side<0?sq:0,pR=st.side>0?sq:0;hand("press",CX-R*.25,CY-R*.08+pL*R*.08,-1);hand("press",CX+R*.25,CY-R*.08+pR*R*.08,1)}
+  if(st.ty=="roll"){const p=st.p;dough(CX,CY,R*(.5+.68*p),R*(.32+.15*p),c,Math.round((1-p)*5));
+    const py=S.ptr.down?clamp(S.ptr.y,CY-R*.45,CY+R*.45):(S.pinY||CY-R*.2);S.pinY=py;
+    RR(x,CX-R*1.3,py-R*.08,R*.26,R*.16,R*.08);x.fillStyle="#a8743f";x.fill();RR(x,CX+R*1.04,py-R*.08,R*.26,R*.16,R*.08);x.fill();
+    RR(x,CX-R*1.05,py-R*.13,R*2.1,R*.26,R*.13);x.fillStyle=lg(x,0,py-R*.13,0,py+R*.13,[[0,"#f0d2a8"],[.5,"#ddb27c"],[1,"#b88550"]]);x.fill();x.strokeStyle=INK;x.lineWidth=1.3;x.stroke();
+    hand("press",CX-R*1.12,py+R*.02,-1,.25);hand("press",CX+R*1.12,py+R*.02,1,-.25)}
+  if(st.ty=="trace"){
+    if(S.rolled){wash(x,CX,CY,R*1.15,R*.52,rgb(mixc(c,[255,255,255],.12)),13)}
+    else if(st.pat=="cross"||st.pat=="tri")dough(CX,CY,R*.62,R*.42,c,0);
+    if(st.pat=="diag"&&!S.rolled)[-.4,.4].forEach((v,i)=>{RR(x,CX-R*.85,PY(v)-R*.15,R*1.7,R*.3,R*.14);x.fillStyle=lg(x,0,PY(v)-R*.15,0,PY(v)+R*.15,[[0,sh(S.d.c[1],.05)],[1,sh(S.d.c[0],-.15)]]);x.fill();x.strokeStyle=INK;x.lineWidth=1.2;x.stroke()});
+    if(st.pat=="ribbon"){x.save();const y0=CY;x.beginPath();for(let k=0;k<=40;k++){const u=-.95+k/40*1.9;x.lineTo(PX(u),y0+Math.sin(k*.9)*2-R*.13)}for(let k=40;k>=0;k--){const u=-.95+k/40*1.9;x.lineTo(PX(u),y0+Math.sin(k*.9+1)*2+R*.13)}x.closePath();x.fillStyle=rgb(mixc(c,[255,255,255],.1));x.fill();x.strokeStyle=INK;x.lineWidth=1.1;x.stroke();x.restore()}
+    const groups={};st.pts.forEach(p=>{(groups[p.g]=groups[p.g]||[]).push(p)});
+    Object.values(groups).forEach(gp=>{const ok=gp.filter(p=>p.hit).length/gp.length>=.8;
+      if(ok){const ux=gp.reduce((s,p)=>s+p.u,0)/gp.length,vy=gp.reduce((s,p)=>s+p.v,0)/gp.length;
+        if(st.mode=="pinch"){const px=PX(gp[0].u),py=PY(gp[0].v)+CY-PY(0);x.fillStyle=rgb(mixc(c,[0,0,0],.15));E(x,px,CY,R*.05,R*.13);x.fill();x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.moveTo(px-R*.03,CY-R*.12);x.lineTo(px,CY);x.lineTo(px+R*.03,CY-R*.12);x.stroke()}
+        else if(st.pat=="balls")dough(PX(ux),PY(vy),R*.16,R*.11,mixc(c,[255,255,255],.05),0,gp[0].g);
+        else if(st.mode=="trace"){x.strokeStyle=rgb(mixc(c,[0,0,0],.08));x.lineWidth=R*.12;x.lineCap="round";x.lineJoin="round";x.beginPath();gp.forEach((p,i)=>i?x.lineTo(PX(p.u),PY(p.v)):x.moveTo(PX(p.u),PY(p.v)));x.stroke();x.strokeStyle="rgba(84,60,48,.35)";x.lineWidth=1;x.stroke()}
+        else if(st.mode=="cut"){x.strokeStyle="rgba(84,55,30,.7)";x.lineWidth=2.5;x.beginPath();gp.forEach((p,i)=>i?x.lineTo(PX(p.u),PY(p.v)):x.moveTo(PX(p.u),PY(p.v)));if(st.pat=="discs"||st.pat=="tri")x.closePath();x.stroke()}}
+      gp.forEach(p=>{if(st.mode=="pinch"){x.strokeStyle=p.hit?"rgba(233,185,31,.95)":`rgba(45,79,143,${.5+.2*Math.sin(t*3+p.u*4)})`;x.lineWidth=2;x.beginPath();x.arc(PX(p.u),CY,R*.08,0,TAU);x.stroke();return}
+        x.fillStyle=p.hit?"rgba(233,185,31,.95)":`rgba(45,79,143,${.4+.15*Math.sin(t*3+p.u*4)})`;x.beginPath();x.arc(PX(p.u),PY(p.v),p.hit?3.5:3,0,TAU);x.fill()})});
+    if(st.mode=="pipe"&&st.rope.length>1){x.lineCap="round";x.lineJoin="round";x.strokeStyle=rgb(mixc(c,[255,255,255],.1));x.lineWidth=R*.13;x.beginPath();st.rope.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.strokeStyle="rgba(84,60,48,.4)";x.lineWidth=1;x.stroke();
+      x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=R*.02;x.stroke()}
+    if(st.mode=="trace"&&st.trail.length>1){x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=3;x.beginPath();st.trail.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke()}
+    const tx=S.tool.x,ty=S.tool.y;
+    if(st.mode=="cut"){put(toolSprite("wheel"),tx,ty,-.5);hand("grip",tx+Math.sin(.5)*R*.9,ty+Math.cos(.5)*R*.9,1)}
+    else if(st.mode=="pipe"){put(toolSprite("bag"),tx,ty,-.15);hand("grip",tx+R*.45,ty+R*.85,1)}
+    else hand("pinch",tx,ty,1)}}
+function drawMold(t,st){const cx=CX,cy=CY+R*.1,r=R,lv=st.lvl/.82,col=S.mix.lvl>0?S.mix.c:hex(S.d.c[1]);
+  if(st.arg=="tray"){const w=r*1.05,fy=cy-r*.25,fh=r*.6,top=cy-r*.52;E(x,cx,cy+r*.42,w*1.1,r*.12);x.fillStyle="rgba(80,55,35,.16)";x.fill();
+    const n=Math.floor(lv*5+.001);for(let i=0;i<n;i++){x.fillStyle=i%2?S.d.c[1]:sh(S.d.c[0],-.05);x.fillRect(cx-w,fy+fh-(i+1)*fh/5,w*2,fh/5+1)}
+    x.beginPath();x.moveTo(cx-w*.86,top);x.lineTo(cx+w*.86,top);x.lineTo(cx+w,fy);x.lineTo(cx-w,fy);x.closePath();x.fillStyle="rgba(255,255,255,.35)";x.fill();x.strokeStyle=INK;x.lineWidth=1.3;x.stroke();x.strokeRect(cx-w,fy,w*2,fh);x.fillStyle="rgba(255,255,255,.18)";x.fillRect(cx-w,fy,w*2,fh)}
+  else if(st.arg=="glass"){const top=cy-r*.55;x.fillStyle="rgba(255,255,255,.6)";x.fillRect(cx-r*.04,cy,r*.08,r*.4);E(x,cx,cy+r*.42,r*.3,r*.08);x.fill();
+    x.save();x.beginPath();x.moveTo(cx-r*.5,top);x.quadraticCurveTo(cx-r*.45,cy+r*.05,cx,cy+r*.05);x.quadraticCurveTo(cx+r*.45,cy+r*.05,cx+r*.5,top);x.closePath();x.fillStyle="rgba(255,255,255,.3)";x.fill();x.strokeStyle=INK;x.lineWidth=1.2;x.stroke();x.clip();
+    const ly=cy+r*.05-lv*(r*.6);x.fillStyle=rgb(col);x.fillRect(cx-r*.6,ly,r*1.2,r);x.restore();E(x,cx,top,r*.5,r*.11);x.strokeStyle=INK;x.stroke()}
+  else{const rx=r*.75,ry=rx*.36,top=cy-r*.25,h=r*.42;E(x,cx,top+h+ry*.3,rx*1.1,ry*.6);x.fillStyle="rgba(80,55,35,.16)";x.fill();
+    cyl(x,cx,top,rx,ry,h,"#c9ccd2","#8d9099");x.strokeStyle=INK;x.lineWidth=1.2;E(x,cx,top,rx,ry);x.stroke();E(x,cx,top,rx*.94,ry*.9);x.fillStyle="#6f737c";x.fill();
+    if(lv>0){x.save();E(x,cx,top,rx*.94,ry*.9);x.clip();const sy=top+(1-lv)*ry*.6;wash(x,cx,sy,rx*.94,ry*.9,rgb(col),21,1,false);x.restore()}}
+  const pour=S.ptr.down&&!st.done,jx=cx+r*.75,jy=cy-r*1.05,ang=pour?-.75:-.1;put(toolSprite("jug"),jx,jy,ang);hand("grip",jx+Math.cos(ang)*R*.2,jy+Math.sin(ang)*R*.2+R*.1,1,ang*.5);
+  if(pour){const sx=jx+Math.cos(ang)*(-r*.3)-Math.sin(ang)*(-r*.26),sy=jy+Math.sin(ang)*(-r*.3)+Math.cos(ang)*(-r*.26);x.strokeStyle=st.arg=="tray"?sh(S.d.c[1],-.02):rgb(col);x.lineWidth=r*.05;x.lineCap="round";x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(sx-r*.05+Math.sin(t*9)*2,sy+r*.3,cx+r*.1,cy-r*.2);x.stroke()}}
+function drawWatch(t,st){const cx=CX,cy=CY,r=R,k=st.kind,v=st.v,d=S.d;
+  const raw=v<1?`rgba(250,238,215,${.55*(1-v)})`:`rgba(70,35,15,${Math.min(.55,(v-1)*2.2)})`;
+  if(k=="forno"){RR(x,cx-r*1.2,cy-r*.9,r*2.4,r*1.8,r*.16);x.fillStyle="#3f444f";x.fill();x.strokeStyle=INK;x.lineWidth=1.5;x.stroke();
+    RR(x,cx-r*1.05,cy-r*1.02,r*2.1,r*.13,r*.06);x.fillStyle="#a7adb7";x.fill();x.stroke();
+    x.save();RR(x,cx-r*.92,cy-r*.65,r*1.84,r*1.22,r*.1);x.clip();x.fillStyle=rg(x,cx,cy,0,cx,cy,r*1.2,[[0,`rgba(255,${160+50*Math.min(1,v)},70,1)`],[1,"rgba(130,50,15,1)"]]);x.fillRect(cx-r,cy-r,r*2,r*2);
+    x.strokeStyle="rgba(60,30,10,.5)";x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(cx-r*.9,cy+r*.3-i*2);x.lineTo(cx+r*.9,cy+r*.3-i*2);x.stroke()}
+    const sc=r*.5*(.92+.08*Math.min(1,v));drawFull(cx,cy+r*.05,sc,raw);x.restore();x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2;RR(x,cx-r*.92,cy-r*.65,r*1.84,r*1.22,r*.1);x.stroke();
+    RR(x,cx-r*.7,cy+r*.7,r*1.4,r*.09,r*.045);x.fillStyle="#c2c7d0";x.fill();x.strokeStyle=INK;x.stroke()}
+  else if(k=="frigo"){RR(x,cx-r*1.05,cy-r*.9,r*2.1,r*1.8,r*.2);x.fillStyle="#dbe8f0";x.fill();x.strokeStyle=INK;x.lineWidth=1.4;x.stroke();
+    x.save();RR(x,cx-r*.9,cy-r*.74,r*1.8,r*1.48,r*.12);x.clip();x.fillStyle="#f4f9fc";x.fillRect(cx-r,cy-r,r*2,r*2);
+    const wig=(1-Math.min(1,v))*Math.sin(t*9)*.08;x.save();x.translate(cx,cy+r*.2);x.transform(1,0,wig,1,0,0);drawFull(0,-r*.2,r*.55);x.restore();
+    x.fillStyle=`rgba(200,225,245,${.35*Math.min(1,v)})`;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore();
+    for(let i=0;i<8;i++){const px=cx+Math.sin(t*.5+i*2)*r*.8,py=cy-r*.6+((t*10+i*37)%(r*1.3));x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=1.2;for(let j=0;j<3;j++){x.beginPath();x.moveTo(px-Math.cos(j*PI/3)*4,py-Math.sin(j*PI/3)*4);x.lineTo(px+Math.cos(j*PI/3)*4,py+Math.sin(j*PI/3)*4);x.stroke()}}}
+  else if(k=="frittura"){flames(t,cx,cy+r*.55,r);cyl(x,cx,cy-r*.05,r*.98,r*.35,r*.5,"#3a3d44","#2a2c31");x.strokeStyle=INK;E(x,cx,cy-r*.05,r*.98,r*.35);x.stroke();
+    RR(x,cx+r*.95,cy-r*.02,r*.6,r*.09,r*.045);x.fillStyle="#2a2c31";x.fill();
+    E(x,cx,cy-r*.05,r*.9,r*.3);x.fillStyle=lg(x,0,cy-r*.3,0,cy+r*.2,[[0,"#efc75a"],[1,"#c78a1c"]]);x.fill();
+    const cc=v<1?mixc(doughCol(),hex(d.c[0]),Math.min(1,v)):mixc(hex(d.c[0]),[70,35,15],Math.min(1,(v-1)*2.5));const q=mul(3);
+    for(let i=0;i<5;i++){const px=cx+(q()-.5)*r*1.2,py=cy-r*.05+(q()-.5)*r*.3+Math.sin(t*2+i)*2;wash(x,px,py,r*.16,r*.08,rgb(cc),i*3)}
+    const nb=Math.round(22*(1-Math.min(1,v)*.75));for(let i=0;i<nb;i++){const px=cx+Math.sin(i*7.3)*r*.75,py=cy-r*.05+Math.cos(i*3.1)*r*.22;x.strokeStyle="rgba(255,250,220,.75)";x.lineWidth=1;x.beginPath();x.arc(px,py,1.5+((t*3+i*.37)%1)*3,0,TAU);x.stroke()}}
+  else if(k=="lievito"){const {back,rim}=bowlSprites();put(back,cx,cy);const c=doughCol(),hh=r*(.05+.36*Math.min(1.2,v)+.02*Math.sin(t));
+    x.save();x.beginPath();x.rect(cx-r*1.2,cy-r*2,r*2.4,r*2.02);x.clip();x.beginPath();x.ellipse(cx,cy,r*.9,hh+r*.05,0,PI,0);x.closePath();x.fillStyle=rgb(c);x.fill();x.strokeStyle=INK;x.lineWidth=1.2;x.stroke();wash(x,cx-r*.2,cy-hh*.6,r*.35,hh*.25+2,rgb(mixc(c,[255,255,255],.3)),4,.6,false);x.restore();put(rim,cx,cy);
+    const ly=cy-r*.41;x.setLineDash([6,6]);x.strokeStyle="rgba(45,79,143,.8)";x.lineWidth=2;x.beginPath();x.moveTo(cx-r*1.1,ly);x.lineTo(cx+r*1.1,ly);x.stroke();x.setLineDash([]);x.font="700 15px Caveat,cursive";x.fillStyle="rgba(45,79,143,.9)";x.textAlign="left";x.fillText("il doppio",cx+r*.72,ly-6)}
+  else if(k=="fuoco"||k=="caramello"){flames(t,cx,cy+r*.55,r);cyl(x,cx,cy-r*.25,r*.72,r*.25,r*.7,"#b87333","#8a5226");x.strokeStyle=INK;x.lineWidth=1.3;E(x,cx,cy-r*.25,r*.72,r*.25);x.stroke();
+    x.strokeStyle="#7a4a20";x.lineWidth=r*.07;x.beginPath();x.moveTo(cx+r*.7,cy-r*.1);x.lineTo(cx+r*1.3,cy-r*.22);x.stroke();
+    let c=S.mix.lvl>0?S.mix.c:hex("#f4efe4");if(k=="caramello")c=v<1?mixc(hex("#fbf6ea"),hex("#c7801f"),Math.min(1,v)):mixc(hex("#c7801f"),[60,25,10],Math.min(1,(v-1)*3));
+    E(x,cx,cy-r*.25,r*.66,r*.22);x.fillStyle=rgb(c);x.fill();
+    const nb=Math.round(16*Math.min(1,v));for(let i=0;i<nb;i++){const a=i/16*TAU+t*.2;x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.arc(cx+Math.cos(a)*r*.58,cy-r*.25+Math.sin(a)*r*.18,1.5+((t*2+i*.3)%1)*2.5,0,TAU);x.stroke()}
+    for(let i=0;i<4;i++){const ph=(t*.4+i*.25)%1;x.strokeStyle=`rgba(255,255,255,${.55*(1-ph)*Math.min(1,v+.2)})`;x.lineWidth=3;x.beginPath();const sx=cx-r*.3+i*r*.2;x.moveTo(sx,cy-r*.35-ph*r*.8);x.bezierCurveTo(sx+10,cy-r*.5-ph*r*.8,sx-10,cy-r*.65-ph*r*.8,sx,cy-r*.8-ph*r*.8);x.stroke()}
+    if(k!="caramello"){put(toolSprite("spoon"),cx+r*.15+Math.cos(t*1.5)*r*.25,cy-r*.28+Math.sin(t*1.5)*r*.07,-.4);hand("grip",cx+r*.15+Math.cos(t*1.5)*r*.25+R*.32,cy-r*.28+Math.sin(t*1.5)*r*.07+R*.7,1)}}
+  else{plateAt(cx,cy,r*.9);drawFull(cx,cy,r*.9);const vv=Math.max(0,1-Math.min(1,v));for(let i=0;i<3;i++){const ph=(t*.3+i/3)%1;x.strokeStyle=`rgba(255,255,255,${.7*(1-ph)*vv})`;x.lineWidth=3;x.beginPath();const sx=cx-r*.25+i*r*.25;x.moveTo(sx,cy-r*.5-ph*r*.6);x.bezierCurveTo(sx+12,cy-r*.65-ph*r*.6,sx-12,cy-r*.8-ph*r*.6,sx,cy-r*.95-ph*r*.6);x.stroke()}}
+  // indicatore del momento giusto
+  const bw=r*2,bx0=cx-r,by0=cy+r*1.05;RR(x,bx0,by0,bw,8,4);x.fillStyle="rgba(84,60,48,.15)";x.fill();RR(x,bx0+bw*.82/1.25,by0,bw*.26/1.25,8,4);x.fillStyle="rgba(233,185,31,.55)";x.fill();
+  E(x,bx0+bw*Math.min(1.25,v)/1.25,by0+4,6,6);x.fillStyle="#2d4f8f";x.fill()}
+function flames(t,cx,cy,r){for(let i=0;i<7;i++){const fx=cx-r*.5+i*r/6,fh=r*(.12+.05*Math.sin(t*8+i));x.fillStyle="rgba(90,140,240,.7)";x.beginPath();x.moveTo(fx-6,cy);x.quadraticCurveTo(fx,cy-fh*2,fx+6,cy);x.fill()}}
+function drawDip(t,st){const cx=CX,cy=CY+R*.25,r=R,liq={savoiardi:"#4a2b18",baba:"#c7862a",pandispagna:"#b81d34"}[st.item]||"#4a2b18";
+  E(x,cx,cy+r*.42,r*1.0,r*.2);x.fillStyle="rgba(80,55,35,.16)";x.fill();x.beginPath();x.ellipse(cx,cy,r*.9,r*.55,0,0,PI);x.closePath();x.fillStyle="#fbf8f1";x.fill();x.strokeStyle=INK;x.lineWidth=1.3;x.stroke();
+  x.save();x.clip();x.fillStyle=BOWL[0];x.fillRect(cx-r,cy+r*.15,r*2,r*.08);x.restore();E(x,cx,cy,r*.9,r*.3);x.fillStyle="#fbf8f1";x.fill();x.stroke();wash(x,cx,cy+r*.02,r*.8,r*.24,liq,31,1,false);
+  const tx=cx+r*1.15,ty=cy-r*.95;RR(x,tx-r*.45,ty-r*.12,r*.9,r*.5,r*.08);x.fillStyle="rgba(255,255,255,.6)";x.fill();x.strokeStyle=INK;x.lineWidth=1;x.stroke();
+  st.placed.forEach((s2,i)=>itemShape(st.item,tx-r*.25+(i%4)*r*.17,ty+r*.1+Math.floor(i/4)*r*.15,r*.45,s2,-PI/2));
+  if(st.k<st.n){const d=st.depth,ix=cx,iy=cy-r*.75+d*r*.62;
+    x.save();if(d>.6){x.beginPath();x.rect(0,0,W,cy-r*.05+((d-.6)/.4)*2);x.clip()}itemShape(st.item,ix,iy,r,st.soak,0);x.restore();
+    if(d>.6){x.strokeStyle="rgba(255,255,255,.4)";x.lineWidth=1.2;x.beginPath();x.ellipse(ix,cy+r*.02,r*.2+Math.sin(t*5)*2,r*.05,0,0,TAU);x.stroke()}
+    hand("pinch",ix+r*.02,iy-r*.33,1)}}
+function itemShape(it,cx,cy,r,soak,rot){const c=mixc(hex(it=="baba"?"#d9a256":it=="pandispagna"?"#f2d27a":"#ead0a0"),hex(it=="pandispagna"?"#b81d34":it=="baba"?"#9a5a1a":"#5a341c"),Math.min(1,soak*.5));
+  x.save();x.translate(cx,cy);x.rotate(rot);
+  if(it=="savoiardi"){RR(x,-r*.08,-r*.32,r*.16,r*.64,r*.08);x.fillStyle=rgb(c);x.fill();x.strokeStyle=INK;x.lineWidth=1;x.stroke();for(let i=0;i<8;i++){x.fillStyle="rgba(255,255,255,.7)";E(x,(i%2-.5)*r*.06,-r*.25+i*r*.07,1.5,1);x.fill()}}
+  else if(it=="baba"){RR(x,-r*.12,-r*.05,r*.24,r*.25,r*.04);x.fillStyle=rgb(c);x.fill();x.strokeStyle=INK;x.lineWidth=1;x.stroke();x.beginPath();x.ellipse(0,-r*.05,r*.18,r*.2,0,PI,0);x.closePath();x.fillStyle=rgb(mixc(c,[255,255,255],.1));x.fill();x.stroke()}
+  else{RR(x,-r*.18,-r*.12,r*.36,r*.24,r*.03);x.fillStyle=rgb(c);x.fill();x.strokeStyle=INK;x.lineWidth=1;x.stroke()}
+  x.restore()}
+function drawPlate(t,st,s){const cx=CX,cy=CY-R*.05;
+  if(S.scr=="fin"){x.save();x.translate(cx,cy);x.rotate(t*.05);for(let i=0;i<12;i++){x.rotate(TAU/12);x.fillStyle="rgba(255,236,170,.12)";x.beginPath();x.moveTo(0,0);x.lineTo(-s*.25,-s*2.4);x.lineTo(s*.25,-s*2.4);x.fill()}x.restore()}
+  plateAt(cx,cy,s);drawFull(cx,cy+(S.scr=="fin"?Math.sin(t*1.2)*2:0),s);
+  if(st&&(st.ty=="deco"||st.ty=="drizzle")&&!st.n&&!st.len){const [u,v,a,b]=region(S.d);x.strokeStyle=`rgba(45,79,143,${.3+.15*Math.sin(t*3)})`;x.setLineDash([4,6]);x.lineWidth=2;E(x,cx+u*s,cy+v*s,a*s,b*s);x.stroke();x.setLineDash([])}
+  if(!st)return;const tx=S.tool.x,ty=S.tool.y;
+  if(st.ty=="deco")hand("pinch",tx,ty-R*.05,1);
+  if(st.ty=="dust"){const sh2=S.ptr.down?Math.sin(t*30)*3:0;put(toolSprite("sieve"),tx+sh2,ty-R*.45);hand("grip",tx+R*.72+sh2,ty+R*.15,1)}
+  if(st.ty=="drizzle"){put(toolSprite("hspoon"),tx+R*.05,ty-R*.55,-.5);hand("grip",tx+R*.5,ty+R*.25,1);if(S.ptr.down){x.strokeStyle=DRZ[st.arg];x.lineWidth=3;x.beginPath();x.moveTo(tx,ty-R*.5);x.quadraticCurveTo(tx+Math.sin(t*8)*2,ty-R*.25,tx,ty);x.stroke()}}}
+function drawShake(t,st){const cx=CX,cy=CY,r=R,a=st.ang;E(x,cx,cy+r*.75,r*.8,r*.15);x.fillStyle="rgba(80,55,35,.16)";x.fill();
+  x.save();x.translate(cx,cy+r*.7);x.rotate(a);RR(x,-r*.6,-r*1.45,r*1.2,r*1.45,r*.06);x.fillStyle="#cfa66b";x.fill();x.strokeStyle=INK;x.lineWidth=1.4;x.stroke();
+  x.fillStyle="rgba(120,80,40,.25)";x.fillRect(-r*.6,-r*1.45,r*1.2,r*.18);x.strokeStyle="rgba(84,60,48,.4)";x.beginPath();x.moveTo(-r*.2,-r*1.45);x.lineTo(-r*.25,0);x.moveTo(r*.3,-r*1.45);x.lineTo(r*.25,0);x.stroke();
+  x.font=`700 ${r*.2}px Caveat,cursive`;x.fillStyle="rgba(84,60,48,.6)";x.textAlign="center";x.fillText("zucchero a velo",0,-r*.6);x.restore();
+  const tx=cx+Math.sin(a)*r*1.35,ty=cy+r*.7-Math.cos(a)*r*1.35;hand("grip",tx-r*.38,ty+r*.05,-1,a);hand("grip",tx+r*.38,ty+r*.05,1,a)}
+function drawFlip(t,st){const cx=CX,cy=CY,r=R,a=st.ang*PI;x.strokeStyle="#9aa1ad";x.lineWidth=3;
+  x.save();x.translate(cx,cy);x.rotate(a);drawFull(0,r*.05,r*.8);x.restore();
+  [-.15,.15].forEach(o=>{const yy=cy+Math.cos(a)*r*.22,xx=cx-Math.sin(a)*r*.22;x.save();x.translate(xx,yy+o*r);x.strokeStyle="#9aa1ad";x.lineWidth=3;x.beginPath();x.moveTo(-r*1.1,0);x.lineTo(r*1.1,0);x.stroke();x.restore()});
+  const yy=cy+Math.cos(a)*r*.22;hand("grip",cx-r*1.15,yy+r*.05,-1,-.4);hand("grip",cx+r*1.15,yy+r*.05,1,.4)}
+
+/* ================= INPUT ================= */
+function onDown(){const st=S.st;if(!st)return;const {x:px,y:py}=S.ptr;
+  if(st.ty=="add"&&!st.done){st.items.forEach((it,i)=>{if(it.used)return;const p=itemPos(st,i);if(Math.hypot(px-p.x,py-p.y)<p.r*1.6){it.used=true;st.q.push({it,x0:p.x,y0:p.y,t:0});A.pluck(i+2)}})}
+  if(st.done&&st.ty!="deco")return;
+  if(st.ty=="knead"&&Math.hypot(px-CX,(py-CY)*1.4)<R*.9){st.sq=1;st.side=-st.side;st.cnt++;st.p=Math.min(1,st.cnt/10);puff(CX+st.side*R*.2,CY,"rgba(255,255,255,.9)",5);A.pluck(st.cnt%5)}
+  if(st.ty=="deco"){const s=R*.95,cy=CY-R*.05,[u,v,a,b]=region(S.d);const du=(px-CX)/s-u,dv=(py-cy)/s-v;S.tool={x:px,y:py};
+    const pu=(px-CX)/s,pv=(py-cy)/s-.2;if(S.deco.length<36&&((du*du)/(a*a*1.8)+(dv*dv)/(b*b*2.6)<=1||(pu*pu)/1.1+(pv*pv)/.3<=1)){S.deco.push({k:st.arg,u:(px-CX)/s,v:(py-cy)/s,sd:Math.random()*1e6|0});st.n++;A.pluck(st.n%7);puff(px,py,"rgba(255,250,220,.8)",3);
+      if(st.n>=5&&!st.done){st.p=1;$("#panel").classList.add("ready");$("#next").textContent="Basta così";$("#hint").textContent="Ancora qualche tocco, o «Basta così»."}else if(!st.done)st.p=st.n/5}}
+  if(st.ty=="watch"){const k=st.kind;if(Math.hypot(px-CX,py-CY)<R*1.2)judge()}
+  if(st.ty=="stir")st.la=null;
+  if(st.ty=="trace"){S.tool={x:px,y:py};hitShape(st);if(st.mode=="pipe")st.rope.push([px,py])}
+  if(st.ty=="drizzle"){const s=R*.95,cy=CY-R*.05;st.cur={k:st.arg,p:[[(px-CX)/s,(py-cy)/s]]};S.drz.push(st.cur);S.tool={x:px,y:py}}
+  if(st.ty=="dust"||st.ty=="stir"||st.ty=="whisk")S.tool={x:px,y:py}}
+function onMove(dx,dy){const st=S.st;if(!st||st.done)return;const {x:px,y:py}=S.ptr;
+  if(st.ty=="stir"){S.tool={x:px,y:py};const a=Math.atan2((py-CY)/.36,px-CX),inb=Math.hypot(px-CX,(py-CY)/.36)<R*1.6;
+    if(inb&&st.la!==null){let d=a-st.la;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;if(Math.abs(d)<1){st.rot+=d;st.p=Math.min(1,st.p+Math.abs(d)/(TAU*5));A.swish(Math.min(1,Math.abs(d)*6))}}st.la=inb?a:null}
+  if(st.ty=="whisk"){S.tool={x:px,y:py};if(Math.hypot(px-CX,(py-CY)/.5)<R*1.5){const d=Math.hypot(dx,dy);st.p=Math.min(1,st.p+d/(R*26));A.swish(Math.min(1,d/20));if(Math.random()<.15)puff(px,py,"rgba(255,255,255,.8)",1);
+    $("#hint").textContent=st.p<.35?"Schiumoso… continua.":st.p<.7?"Si schiarisce e cresce…":"Quasi: guarda il nastro che si forma."}}
+  if(st.ty=="roll"&&Math.abs(py-CY)<R*.9){st.p=Math.min(1,st.p+Math.abs(dy)/(R*12)+Math.abs(dx)/(R*30));A.swish(Math.min(1,Math.abs(dy)/30))}
+  if(st.ty=="trace"){S.tool={x:px,y:py};st.trail.push({x:px,y:py,l:0});if(st.mode=="pipe")st.rope.push([px,py]);hitShape(st)}
+  if(st.ty=="dust"){S.tool={x:px,y:py};const s=R*.95,cy=CY-R*.05,[u,v,a,b]=region(S.d),du=((px-CX)/s-u)/a,dv=((py-cy)/s-v)/b;
+    for(let i=0;i<3;i++)P.push({x:px+rnd(-R*.25,R*.25),y:py-R*.4,vx:rnd(-.2,.2),vy:rnd(.5,1.2),l:0,m:20,r:2,c:st.col,k:"d"});
+    if(du*du+dv*dv<=1.4){for(let i=0;i<5;i++){const aa=rnd(TAU),rr=Math.sqrt(Math.random())*.35,uu=clamp(du+Math.cos(aa)*rr,-1,1),vv=clamp(dv+Math.sin(aa)*rr,-1,1);if(uu*uu+vv*vv<=1&&S.dust.length<900)S.dust.push({u:u+uu*a,v:v+vv*b,c:st.col})}
+      st.cells.add(Math.round(clamp(du,-1,1)*3)+","+Math.round(clamp(dv,-1,1)*2));st.p=Math.min(1,st.cells.size/12);A.swish(.3)}}
+  if(st.ty=="drizzle"&&st.cur){S.tool={x:px,y:py};const s=R*.95,cy=CY-R*.05,[u,v,a,b]=region(S.d),du=((px-CX)/s-u)/a,dv=((py-cy)/s-v)/b;if(du*du+dv*dv<=1.3){st.cur.p.push([(px-CX)/s,(py-cy)/s]);st.len+=Math.hypot(dx,dy);st.p=Math.min(1,st.len/(R*6));A.swish(.2)}}
+  if(st.ty=="shake"){st.va+=dx*.004;st.p=Math.min(1,st.p+Math.abs(dx)/(R*22));if(Math.random()<.3)puff(CX+rnd(-R*.4,R*.4),CY-R*.75,"rgba(255,255,255,.9)",2);A.swish(Math.min(1,Math.abs(dx)/25))}
+  if(st.ty=="flip"&&dy>0){st.p=Math.min(1,st.p+dy/(R*3));st.ang=st.p}}
+function hitShape(st){const {x:px,y:py}=S.ptr;let hit=false;st.pts.forEach(p=>{const yy=st.mode=="pinch"?CY:PY(p.v);if(!p.hit&&Math.hypot(px-PX(p.u),py-yy)<R*(st.mode=="pinch"?.12:.16)){p.hit=true;hit=true;if(st.mode=="pinch"){A.pluck(3+Math.round(p.u*3));puff(PX(p.u),CY,"rgba(255,255,255,.7)",3)}}});
+  if(hit){const n=st.pts.filter(p=>p.hit).length;st.p=Math.min(1,n/(st.pts.length*(st.mode=="pinch"?1:.88)));if(n%3==0&&st.mode!="pinch")A.pluck(n/3)}}
+function judge(){const st=S.st;if(!st||st.ty!="watch"||st.done)return;const v=st.v;
+  if(v<.8){$("#hint").textContent=pick(["Non ancora. ","Ancora un po'. ","Pazienza. "])+st.sign;A.pluck(1);return}
+  S.judg++;let w;if(v<=1.08){S.perf++;w="Il momento giusto.";sparkle(CX,CY,26)}else w="Un filo oltre, ma profuma lo stesso.";complete(w)}
+function dipRelease(){const st=S.st;if(!st||st.ty!="dip"||st.done||st.k>=st.n)return;if(st.soak<.05){return}
+  const s=st.soak;S.judg++;let m;if(s<st.min)m="Ancora asciutto: la prossima volta un istante in più.";else if(s<=st.max){S.perf++;m="Perfetto.";sparkle(CX,CY,10)}else m="Un po' troppo: si sfalderebbe.";
+  st.placed.push(Math.min(2,s/st.max*1.5));st.k++;st.soak=0;st.p=st.k/st.n;$("#hint").textContent=m+(st.k<st.n?` Ancora ${st.n-st.k}.`:"");A.pluck(st.k+2);if(st.k>=st.n)setTimeout(()=>complete(),500)}
+
+cv.addEventListener("pointerdown",e=>{A.init();if(S.scr!="panel")return;try{cv.setPointerCapture(e.pointerId)}catch(_){}S.ptr={x:e.clientX,y:e.clientY,down:true};onDown()});
+cv.addEventListener("pointermove",e=>{if(!S.ptr.down)return;const dx=e.clientX-S.ptr.x,dy=e.clientY-S.ptr.y;S.ptr.x=e.clientX;S.ptr.y=e.clientY;onMove(dx,dy)});
+const up=()=>{if(!S.ptr.down)return;S.ptr.down=false;A.swish(0);const st=S.st;if(st){st.la=null;if(st.ty=="dip")dipRelease();if(st.ty=="drizzle")st.cur=null;if(st.ty=="flip"&&!st.done&&st.p<1){}}};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+
+/* ================= CICLO ================= */
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;const t=T;const ek=RM?1:Math.min(1,dt*3.5);CY+=(tCY-CY)*ek;SC+=(tSC-SC)*ek;CX=W/2;
+  x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);drawSky(t);x.drawImage(bg,0,0,W,H);drawLight(t);
+  const st=S.st,sway=RM?0:1;x.save();x.translate(Math.sin(t*.5)*1.4*sway,Math.sin(t*.37)*1.1*sway);
+  if(S.scr=="panel"&&st){st.t+=dt;
+    if(st.ty=="add"||st.ty=="stir"||st.ty=="whisk"){drawBowl(t,st);if(st.ty=="add"){drawItems(t,st);addAnim(dt,t,st)}
+      else{hand("press",CX-R*1.02,CY+R*.02,-1,.5);const tl=toolSprite(st.ty=="stir"?"spoon":"whisk"),tx=S.tool.x,ty=S.tool.y;put(tl,tx,ty,-.55);hand("grip",tx+Math.sin(.55)*R*.95,ty+Math.cos(.55)*R*.95,1)}}
+    if(st.ty=="knead"||st.ty=="roll"||st.ty=="trace")drawBoard(t,st);
+    if(st.ty=="pour"){if(S.ptr.down&&!st.done){st.lvl=Math.min(.82,st.lvl+dt*.22);st.p=st.lvl/.82;A.swish(.25)}drawMold(t,st)}
+    if(st.ty=="watch"){if(!st.done){st.v=Math.min(1.25,st.v+dt/12);st.p=Math.min(1,st.v)}drawWatch(t,st)}
+    if(st.ty=="dip"){if(!st.done&&st.k<st.n){st.depth=S.ptr.down?Math.min(1,st.depth+dt*3):Math.max(0,st.depth-dt*3);if(st.depth>.6&&S.ptr.down)st.soak+=dt}drawDip(t,st)}
+    if(st.ty=="deco"||st.ty=="dust"||st.ty=="drizzle")drawPlate(t,st,R*.95);
+    if(st.ty=="shake"){st.va*=.9;st.va-=st.ang*.08;st.ang=clamp(st.ang+st.va,-.35,.35);drawShake(t,st)}
+    if(st.ty=="flip")drawFlip(t,st);
+    if(st.ty=="knead")st.sq*=.86;
+    if(!st.done&&st.p>=1&&!["deco","watch","dip","add"].includes(st.ty))complete();
+    if(st.trail)st.trail=st.trail.filter(p=>++p.l<25);
+    $("#bar i").style.width=Math.round(st.p*100)+"%"}
+  else if(S.scr=="fin"&&S.d)drawPlate(t,null,R*.95*SC);
+  else if(S.scr=="intro"&&S.d){plateAt(CX,CY,R*.85*SC);drawFull(CX,CY+Math.sin(t)*1.5,R*.85*SC)}
+  else{const m0=S.mix;S.mix={c:hex("#f4efe4"),lvl:0,cols:[]};drawBowl(t,null);S.mix=m0;hand("open",W*.8+Math.sin(t*.8)*3,H-R*.25,1);hand("press",CX-R*1.02,CY+R*.02,-1,.5)}
+  x.restore();drawP();
+  if(paperPat){x.save();x.globalCompositeOperation="multiply";x.fillStyle=paperPat;x.fillRect(0,0,W,H);x.restore()}
+  requestAnimationFrame(frame)}
+
+/* ================= BOTTONI ================= */
+$("#go").onclick=()=>{A.init();pickScr()};
+$("#bk1").onclick=$("#bk2").onclick=$("#bk3").onclick=()=>{A.init();book()};
+$("#surp").onclick=()=>{const un=D.filter(d=>!cooked.has(d.id));intro(pick(un.length?un:D))};
+$("#start").onclick=()=>{A.init();startRecipe()};
+$("#back").onclick=pickScr;$("#again").onclick=pickScr;$("#bclose").onclick=pickScr;
+$("#act").onclick=judge;
+$("#next").onclick=()=>{if(S.st&&S.st.ty=="deco")S.st.done=true;nextStep()};
+$("#snd").onclick=$("#snd2").onclick=()=>{A.init();A.toggle()};
+addEventListener("resize",()=>{resize();measure();CY=tCY});
+resize();home();requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SP={}});
+}
+</script>
+</body>
+</html>
