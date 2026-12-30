@@ -1,22 +1,51 @@
+<div align="center">
+
+<a href="https://mayday-gaming.github.io/dolce-stil-novo/"><img src="docs/cover.jpg" alt="Your hands at the kitchen table, preparing a dessert in watercolour" width="860"></a>
+
 # Dolce Stil Novo
 
-Un gioco tranquillo, in prima persona, sui dolci d'Italia. È dipinto ad acquerello come il quaderno di ricette della nonna: le mani che vedi sono le tue, e con loro mescoli, impasti, stendi, pizzichi, inzuppi e decori. Niente timer, niente punteggi da battere, nessun modo di sbagliare.
+**A calm first-person game about the desserts of Italy, painted like grandma's recipe book.**
 
-## Come si gioca
+[![Play in your browser](https://img.shields.io/badge/▶_play-in_your_browser-c4768a?style=for-the-badge)](https://mayday-gaming.github.io/dolce-stil-novo/)
 
-- **Gesti:** tocchi i barattoli e la tua mano versa gli ingredienti nella ciotola. Poi disegni cerchi per mescolare, premi per impastare, trascini il mattarello, segui il tratteggio con la rotella o la sac à poche, tieni premuto per versare o inzuppare.
-- **Il momento giusto:** per forno, frittura, lievitazione, frigo e fuoco decidi tu quando il dolce è pronto, guardando i segni veri. Il colore che si fa dorato, le bolle dell'olio che rallentano, l'impasto che raddoppia, la panna cotta che quasi non trema più. Se tocchi troppo presto, il gioco ti spiega cosa guardare e aspetta.
-- **Cosa impari:** ogni passaggio spiega il perché del gesto. Ogni dolce ti lascia una storia e una parola di cucina, raccolte nel ricettario.
-- **Sempre diverso:** la luce segue l'ora reale e fuori dalla finestra cambia il tempo secondo la stagione. Cambiano anche i colori della maiolica, le mani e i dolci proposti.
+![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-3f8f88) ![platform: phone + desktop](https://img.shields.io/badge/platform-phone_+_desktop-555) ![language: Italian](https://img.shields.io/badge/language-Italian-555)
 
-## I dolci
+</div>
 
-38 dolci da tutte le regioni: tiramisù, cannoli, panna cotta, sfogliatella, babà, pastiera, cassata, panettone, pandoro, zabaione, cantucci, panforte, seadas, maritozzo, torta caprese, bonet, struffoli, castagnaccio, torta della nonna, amaretti, baci di dama, sbrisolona, strudel, pasticciotto, granita, zeppole di San Giuseppe, cartellate, torrone, zuppa inglese, chiacchiere, gelato alla crema, gubana, pizzelle, ciaramicola, pandolce, bombolone, frìtole e ricciarelli.
+The hands you see are yours: with them you stir, knead, roll, pinch and fill. It is painted in watercolour, like the recipe book your grandmother kept.
 
-Le storie che sono solo leggende sono presentate come tali.
+## Features
 
-## Avviarlo
+- **Gestures**: tap the jars to pour, draw circles to stir, press to knead, drag the rolling pin, follow the dotted line with the pastry wheel
+- **The right moment**: for oven, frying, proving, fridge and stove you decide when it is ready, by watching the real signs
+- **What you learn**: every step explains why, and every dessert leaves a story and a kitchen word in your recipe book
+- **Always different**: the light follows the real time of day, the weather outside follows the season, and the tiles, hands and desserts change
+- 38 desserts from every region, from tiramisù, cannoli and sfogliatella to seadas, bonet and struffoli; legends are told as legends
 
-È un unico file, `index.html`, senza dipendenze da installare: basta aprirlo in un browser. Per giocare dal telefono si può pubblicare con GitHub Pages, scegliendo il branch `main` e la cartella principale.
+## Run it locally
 
-Il ricettario viene salvato nel browser, con `localStorage`.
+The whole game is a single `index.html` with no dependencies and no build step: download it and open it
+in a browser, or serve the folder.
+
+```sh
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+The recipe book is saved in the browser.
+
+## Built with
+
+- One self-contained `index.html`, no dependencies
+
+## Changelog and authors
+
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md)
+- Who made what, and the work by others it uses: [AUTHORS.md](AUTHORS.md)
+
+---
+
+<div align="center">
+
+<sub>Part of <a href="https://mayday-gaming.github.io/"><b>Mayday Gaming</b></a>, hand-made games that run in the browser · made by <a href="https://github.com/its-me-mayday">Luca Maggio</a></sub>
+
+</div>
